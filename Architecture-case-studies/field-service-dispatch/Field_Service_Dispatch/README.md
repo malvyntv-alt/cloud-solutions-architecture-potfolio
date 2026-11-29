@@ -1,12 +1,51 @@
 # Field Service Dispatch Modernization
 
-The field service team needs to assign work orders, track changes, and report completion times by region, technician, customer, and job type. The portfolio lab runs a small Dispatch API on EKS with PostgreSQL as the data tier. The API updates a work order and writes its history in one transaction. Version checks reject stale writes. The manager report groups by all four dimensions and shows job count, median, and 90th percentile for created-to-completed and started-to-completed time. The technician at completion gets reporting credit.
+A field service API for assigning work orders, tracking status changes, and reporting completion times. The staging lab ran on Amazon EKS with RDS PostgreSQL and an internal Application Load Balancer.
 
-## What ran
+**Design focus** Keep each work-order update and its history in one transaction, reject stale assignments, and verify that a failed application rollout can be reversed without losing committed data.
 
-- PostgreSQL 17.12 and the Python API ran locally as temporary processes. The smoke test passed, concurrent assignment produced one 200 and one 409, and data survived an API restart. The API and database were stopped. See `evidence/local-run.txt`.
-- Helm lint and template rendering passed. Terraform init and formatting passed. Terraform provider validation was blocked by the workspace runtime. See `evidence/terraform-validate.txt`.
-- On November 28, 2026, the digest-pinned API ran on two EKS replicas, with PostgreSQL on RDS and both pod targets healthy behind an internal ALB. The [AWS validation record](evidence/aws-validation-2026-11-28.md) covers the smoke test, rollback, and current lab status.
+[Architecture](#architecture) · [Decisions](docs/architecture/decisions/README.md) · [AWS deployment](#3-build-and-verify-the-api-through-eks) · [AWS validation](evidence/aws-validation-2026-11-28.md) · [Portfolio case study](https://malvernvito.com/field-service-dispatch.html)
+
+## Business case and architecture decisions
+
+Dispatchers need to assign or reassign jobs without overwriting another dispatcher's work. Technicians need to record when work starts and finishes. Managers need a history they can use to explain changes and a report they can filter by region, technician, customer, and job type. The API reports job counts, median, and 90th-percentile times for both creation-to-completion and start-to-completion. It attributes a completed job to the technician assigned when it finished.
+
+| Decision | Rationale and trade-off |
+| --- | --- |
+| [001 · Commit the work order and history together](docs/architecture/decisions/README.md#001-commit-the-work-order-and-history-together) | PostgreSQL commits both records together. Row locks and version checks prevent silent overwrites. A caller that receives HTTP 409 must refresh before retrying. |
+| [002 · Use private EKS workers and an internal ALB](docs/architecture/decisions/README.md#002-use-private-eks-workers-and-an-internal-alb) | Two replicas across two Availability Zones let the lab test rolling deployments and ALB target health. EKS adds cluster and controller operations. |
+| [003 · Use private managed PostgreSQL](docs/architecture/decisions/README.md#003-use-private-managed-postgresql) | RDS supports the transaction model and SQL percentile reports. The lab database remains a Single-AZ dependency. |
+| [004 · Deploy by digest and roll back on failed readiness](docs/architecture/decisions/README.md#004-deploy-by-digest-and-roll-back-on-failed-readiness) | The digest identifies the exact artifact Helm deploys. Helm can restore the application release after a failed probe. Database schema compatibility needs its own review. |
+
+## Architecture
+
+### Verified staging flow
+
+```mermaid
+flowchart LR
+    Client["Test client inside the VPC"] -->|HTTP 80| ALB["Internal Application Load Balancer"]
+    ALB -->|Pod IP :8080| A["EKS API pod in AZ A"]
+    ALB -->|Pod IP :8080| B["EKS API pod in AZ B"]
+    A -->|PostgreSQL TLS :5432| DB[("Private Single-AZ RDS PostgreSQL")]
+    B -->|PostgreSQL TLS :5432| DB
+    ECR["Amazon ECR image digest"] -.-> A
+    ECR -.-> B
+```
+
+The AWS Load Balancer Controller reconciles the Helm Ingress, and the ALB checks pod targets at `/readyz`. The deployment process reads the RDS-managed credential from Secrets Manager and passes it to a Kubernetes Secret used by the migration Job and API.
+
+### Target request and release workflow
+
+[![Field Service Dispatch target architecture and release workflow](docs/architecture/diagrams/target-architecture.png)](docs/architecture/diagrams/target-architecture.png)
+
+The diagram shows the original target design. Route 53, public HTTPS ingress, and production promotion remain planned. The staging exercise verified the internal HTTP ALB, private EKS workers, TLS to RDS, digest-pinned deployment, and rollback. The diagram's “Cloud deployment pending” footer predates that exercise.
+
+## Validation and lab scope
+
+- The local smoke test verified concurrent assignments and persistence after an API restart. [Local test output](evidence/local-run.txt)
+- On November 28, 2026, both ALB targets were healthy. Competing assignments returned HTTP 200 and 409. Helm restored the healthy release in 93.7 seconds, all eight sampled ALB checks returned HTTP 200, and the completed work order retained all four history entries. [AWS validation record](evidence/aws-validation-2026-11-28.md)
+- The AMI drill was skipped because the node group already matched the AWS recommended release. Teardown was pending at the end of validation.
+- The lab uses synthetic data, trusts the caller-supplied actor, and uses the RDS master credential. Production requires authenticated actors, authorization, and a least-privilege runtime database role.
 
 ## 1. Run one work order locally
 
