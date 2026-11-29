@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Verified AWS field service dispatch lab with Amazon EKS, RDS PostgreSQL, an internal ALB, and Helm rollout recovery.">
+<title>Field Service Dispatch Modernization | Malvern Vito</title>
+<style>body{margin:0;background:#07111e;color:#eff5fc;font:17px/1.75 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:44px 24px}a{color:#61d9ef;text-underline-offset:4px}a:focus-visible{outline:2px solid #ffae51;outline-offset:4px}h1,h2,h3{line-height:1.2;letter-spacing:-.035em}h1{font-size:clamp(38px,6vw,64px)}h2{margin-top:45px}p,li{color:#b3c4d6}.label{color:#ffae51;font-size:12px;letter-spacing:.1em}.stats,.spokes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.box,.diagram{border:1px solid #2b4259;background:#101f33;border-radius:12px;padding:22px}.box strong{display:block;color:#ffae51;font-size:30px}.box span{color:#b3c4d6;font-size:13px}.notice{border-left:3px solid #ffae51;padding:16px 22px;background:#1b2530;margin:28px 0}.path{text-align:center;font-size:20px}.spokes{grid-template-columns:repeat(4,1fr);margin-top:22px}.spokes div{border:1px solid #49657e;border-radius:8px;padding:14px;text-align:center}.spokes small{display:block;color:#b3c4d6}.caption{font-size:13px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:14px;border-bottom:1px solid #2b4259;vertical-align:top}th{color:#61d9ef}footer{border-top:1px solid #2b4259;margin-top:48px;padding-top:24px;font-size:14px}@media(max-width:650px){.stats{grid-template-columns:1fr}.spokes{grid-template-columns:1fr 1fr}.path{font-size:16px}}</style>
+</head>
+<body><main>
+<a href="index.html#projects">&#8592; All projects</a>
+<p class="label">AWS ARCHITECTURE &middot; VERIFIED LAB</p>
+<h1>Field Service Dispatch Modernization</h1>
+<p>A field service team needs to assign jobs without overwriting a colleague's work, preserve the history of each change, and report how long jobs take to complete. This lab deploys a Python API that handles those workflows using synthetic work orders.</p>
+<div class="stats"><div class="box"><strong>2 / 2</strong><span>API replicas ready after rollback</span></div><div class="box"><strong>8 / 8</strong><span>Sampled ALB requests passed during the drill</span></div><div class="box"><strong>93.7 s</strong><span>Failed upgrade and automatic recovery</span></div></div>
+<h2>Architecture</h2>
+<p>An internal Application Load Balancer routes requests to two API pods on Amazon EKS across two Availability Zones. The pods run the same image digest from Amazon ECR and store work orders in a private RDS PostgreSQL instance. AWS Secrets Manager stores the database credentials. Terraform provisions the infrastructure, and Helm manages the application release.</p>
+<h2>What the AWS lab verified</h2>
+<ul><li>Two concurrent assignments against the same version returned HTTP 200 and 409. PostgreSQL commits each work order update and its history entry in one transaction.</li><li>Both ALB targets became healthy. Requests from inside the VPC returned HTTP 200 for readiness, work order history, and the filtered completion report.</li><li>A bad readiness path returned HTTP 404. Helm marked the upgrade failed and restored the previously healthy configuration. The completed work order and all four history entries were still present after rollback.</li></ul>
+<h2>Lab scope</h2>
+<p>The managed node AMI update drill was skipped because the node group already matched AWS's recommended release. ALB access was tested inside the VPC. AWS teardown had not been performed at the time of validation.</p>
+<footer>Validated November 28, 2026.<br><a href="https://github.com/malvyntv-alt/cloud-solutions-architecture-potfolio/tree/main/Architecture-case-studies/field-service-dispatch/Field_Service_Dispatch">View source and runbook &#8599;</a> &middot; <a href="https://github.com/malvyntv-alt/cloud-solutions-architecture-potfolio/blob/main/Architecture-case-studies/field-service-dispatch/Field_Service_Dispatch/evidence/aws-validation-2026-11-28.md">Read the AWS validation record &#8599;</a></footer>
+</main></body></html>

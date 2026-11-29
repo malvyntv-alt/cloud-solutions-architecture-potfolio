@@ -1,0 +1,4 @@
+apiVersion: v2
+name: dispatch
+description: Field Service Dispatch API
+version: 0.1.0

@@ -1,0 +1,38 @@
+name: API integration
+on:
+  pull_request:
+    paths:
+      - 'Architecture-case-studies/field-service-dispatch/Field_Service_Dispatch/**'
+      - '.github/workflows/field-service-dispatch-checks.yml'
+  push:
+    paths:
+      - 'Architecture-case-studies/field-service-dispatch/Field_Service_Dispatch/**'
+      - '.github/workflows/field-service-dispatch-checks.yml'
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Architecture-case-studies/field-service-dispatch/Field_Service_Dispatch
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start API and PostgreSQL
+        run: docker compose up -d --build --wait
+      - name: Exercise dispatch workflow
+        run: |
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:8080/readyz; then break; fi
+            sleep 2
+          done
+          python3 scripts/smoke.py
+      - name: Capture service logs
+        if: always()
+        run: docker compose logs --no-color > compose.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-log
+          path: Architecture-case-studies/field-service-dispatch/Field_Service_Dispatch/compose.log
+      - name: Remove lab containers and disposable data
+        if: always()
+        run: docker compose down -v

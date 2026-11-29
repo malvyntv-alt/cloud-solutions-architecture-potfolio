@@ -1,0 +1,8 @@
+image: dispatch-api:local
+replicas: 2
+secretName: dispatch-db
+readinessPath: /readyz
+ingress:
+  enabled: false
+  scheme: internal
+  inboundCidrs: ""

@@ -1,0 +1,17 @@
+waiting for server to start.... done
+server started
+PostgreSQL 17.12
+GET /healthz: 200
+GET /readyz: 200
+GET /work-orders: 200
+Concurrent assignments at version 0: [200, 409]
+Invalid assigned → completed transition: 409
+History versions 1–4: assigned, reassigned, in_progress, completed
+Manager report: {"completed_jobs": 1, "customer": "Northstar", "job_type": "repair", "median_customer_wait_seconds": 0.366353, "median_work_elapsed_seconds": 0.004348, "p90_customer_wait_seconds": 0.366353, "p90_work_elapsed_seconds": 0.004348, "region": "DFW", "technician": "tech-3"}
+Manager report filters: matching and nonmatching queries passed
+Restarting the API process
+After restart: completed assignment and four events persisted
+waiting for server to shut down.... done
+server stopped
+Teardown verified: temporary PostgreSQL and API ports are closed.
+Temporary PostgreSQL data directory removed after shutdown.
