@@ -11,7 +11,7 @@ The Field Service Dispatch lab ran in `us-east-2` with synthetic work orders.
 | Internal ALB | Both targets became healthy on port 8080. Requests from inside the VPC returned HTTP 200 for readiness, the work-order history and the filtered completion report. |
 | Rollout recovery | A test pod failed readiness with HTTP 404 on `/broken`. Helm marked revision 3 failed and restored revision 2 as revision 4 in 93.7 seconds. All eight sampled ALB readiness requests returned HTTP 200. Both replicas were ready after rollback, and work order 1 remained completed at version 4 with all four history entries. |
 | Managed node maintenance | The AMI update drill was skipped. The node group's AMI release, `1.35.9-20261119`, matched the AWS recommended release at verification. |
-| Teardown | Pending at the end of validation. |
+| Teardown | Completed after validation. Terraform destroyed 28 resources and state was empty. Separate AWS checks confirmed removal of the EKS cluster and workers, ECR repository, RDS database and managed secret, internal ALB and target group, VPC, NAT gateway, Elastic IP, worker volumes, CloudWatch log group, and controller IAM resources. No RDS snapshots or automated backups remained. |
 
 **Deployed image digest** `sha256:8b964fa62461ad0820f6a4d884f209baab67999d712fd6fd8477d1016520cf27`
 
