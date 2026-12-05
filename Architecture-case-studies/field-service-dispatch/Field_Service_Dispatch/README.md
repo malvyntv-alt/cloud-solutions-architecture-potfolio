@@ -4,7 +4,7 @@ A field service API for assigning work orders, tracking status changes, and repo
 
 **Design focus** Keep each work-order update and its history in one transaction, reject stale assignments, and verify that a failed application rollout can be reversed without losing committed data.
 
-[Architecture](#architecture) · [Decisions](docs/architecture/decisions/README.md) · [AWS deployment](#3-build-and-verify-the-api-through-eks) · [AWS validation](evidence/aws-validation-2026-11-28.md) · [Portfolio case study](https://malvernvito.com/field-service-dispatch.html)
+[Architecture](#architecture) · [Step-by-step guide](docs/step-by-step-guide.md) · [Decisions](docs/architecture/decisions/README.md) · [AWS deployment](#3-build-and-verify-the-api-through-eks) · [AWS validation](evidence/aws-validation-2026-11-28.md) · [Portfolio case study](https://malvernvito.com/field-service-dispatch.html)
 
 ## Business case and architecture decisions
 
