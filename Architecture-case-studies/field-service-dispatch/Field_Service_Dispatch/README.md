@@ -80,6 +80,11 @@ The ALB is created when the AWS Load Balancer Controller reconciles the Helm-man
 
 Use a dedicated AWS sandbox, AWS CLI credentials, Terraform, Docker, Helm 4 and kubectl. Keep the Terraform state in a location you can use for teardown. Set your AWS Region and choose a Kubernetes version in EKS standard support. Commands below use Bash and an IPv4 `/32` for the operator. The plan includes two private node subnets and one shared NAT gateway, an ECR repository, and a private Single-AZ RDS instance. All work orders are synthetic. The lab API trusts the supplied actor and uses the RDS master login. A production implementation needs authenticated users, authorization, and a separately provisioned least-privilege app database role.
 
+If `infra/terraform.tfvars` exists, Terraform loads it automatically and its
+values override the corresponding `TF_VAR_*` environment variables below.
+Review the effective values before planning. For Windows PowerShell commands,
+see the [step-by-step guide](docs/step-by-step-guide.md#12-windows-powershell-deployment-walkthrough).
+
 ```bash
 set -euo pipefail
 export AWS_REGION=us-east-2

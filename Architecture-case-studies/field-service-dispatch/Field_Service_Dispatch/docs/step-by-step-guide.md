@@ -5,6 +5,21 @@ local run and an AWS staging deployment. It is not a record of the exact
 historical development sequence. The [validation record](../evidence/aws-validation-2026-11-28.md)
 describes the earlier lab run; following this guide creates a new environment.
 
+**On Windows:** use the [PowerShell deployment walkthrough](#12-windows-powershell-deployment-walkthrough)
+for a single-shell path. Sections 1-4 explain the project; sections 5-11 also
+provide the original Bash workflow and more background.
+
+### Deployment roadmap
+
+1. Prepare inputs and optionally test locally.
+2. Review and apply the Terraform plan; check the EKS nodes.
+3. Build and push the image; record its digest.
+4. Create the database Secret and run the migration Job.
+5. Install the application chart and run the smoke test through port-forwarding.
+6. Optionally install the ALB controller, enable Ingress, and test from the VPC.
+7. Inspect or upgrade the Helm release.
+8. When finished, review and perform teardown to stop lab charges.
+
 ## 1. What you are building
 
 The application is a small HTTP API for dispatching work orders. PostgreSQL
@@ -64,9 +79,10 @@ availability, backup, or recovery configuration.
 
 ## 2. Prepare your environment
 
-The commands below use **Bash**, not PowerShell. On Windows, use a configured
+Sections 3 and 5-11 use **Bash**, not PowerShell. On Windows, use a configured
 WSL Linux shell with Docker integration, or another Bash environment with the
-tools installed. Start every command from the `Field_Service_Dispatch` project
+tools installed. Alternatively, follow the PowerShell commands in section 12.
+Start every command from the `Field_Service_Dispatch` project
 directory, not the repository's top-level directory. Keep the same shell for
 the AWS steps so its variables persist; if you open another shell, set them
 again. The port-forward step intentionally needs a second terminal.
@@ -190,14 +206,26 @@ minor version currently in **standard support** for your Region using the
 Find the actual public IPv4 address that AWS will see from your operator
 connection; a VPN or changing IP can affect access.
 
+Terraform automatically reads an existing `infra/terraform.tfvars`. That file
+is Git-ignored in this project and must be created separately for a new
+checkout. If it contains `region`, `eks_version`, or `operator_cidr`, its
+values take precedence over the corresponding `TF_VAR_*` environment
+variables. Review it before planning; use `terraform plan` to confirm the
+intended changes. Command-line `-var` and `-var-file` options can take
+precedence over the automatic file.
+
 ```bash
 set -euo pipefail
 export AWS_REGION=us-east-2
 export AWS_DEFAULT_REGION="$AWS_REGION"
-export TF_VAR_region="$AWS_REGION"
-export TF_VAR_eks_version='<supported-minor-version>'
-export TF_VAR_operator_cidr='<operator-public-ipv4>/32'
+```
 
+Set the three Terraform inputs in your local `infra/terraform.tfvars`, or, if
+the file does not set them, export `TF_VAR_region`, `TF_VAR_eks_version`, and
+`TF_VAR_operator_cidr`. Ensure the AWS CLI Region matches Terraform's Region.
+See section 12 for a file example.
+
+```bash
 aws sts get-caller-identity
 terraform -chdir=infra init
 terraform -chdir=infra validate
@@ -206,7 +234,7 @@ terraform -chdir=infra plan -out=lab.tfplan
 terraform -chdir=infra show -no-color lab.tfplan
 ```
 
-Replace the placeholders before running. A fresh state has no resources; if
+A fresh state has no resources; if
 resources appear, do not assume the environment is disposable. Review every
 create, update, replacement, and deletion, especially if using old state.
 The saved plan may contain sensitive values and represents the reviewed
@@ -229,8 +257,8 @@ kubectl get nodes -L topology.kubernetes.io/zone
 
 Wait for both nodes to become `Ready`. Confirm `dispatch-lab` points to the
 intended cluster before every Kubernetes or Helm operation. If your public IP
-changes, update and review `TF_VAR_operator_cidr` through Terraform rather
-than opening access broadly.
+changes, update the effective `operator_cidr` input and review the Terraform
+plan rather than opening access broadly.
 
 ## 6. Build and publish the application image
 
@@ -327,7 +355,8 @@ kubectl --context dispatch-lab -n dispatch-staging port-forward svc/dispatch 808
 ```
 
 Keep it running. Stop a local Compose API first if it already occupies port
-8080. In the first terminal:
+8080. A message such as `Forwarding from 127.0.0.1:8080` means it is running,
+not stuck. In the first terminal:
 
 ```bash
 curl -fsS http://127.0.0.1:8080/readyz
@@ -485,6 +514,7 @@ intentionally breaks readiness and is for disposable staging only.
 | --- | --- |
 | `kubectl` cannot reach the cluster | Check `kubectl config current-context`, AWS identity, Region, operator public IP/CIDR, and network access. |
 | Job fails or pods are unready | Inspect `kubectl -n dispatch-staging describe job dispatch-migrate`, Job logs, pod events and API logs. Check Secret existence without printing its contents, database host, TLS, and the 5432 security-group path. |
+| Migration pod shows `CreateContainerConfigError` | Describe the pod and inspect its Events. A missing `dispatch-db` Secret was the cause in the December deployment; create it only after confirming it is absent. The existing Job can then retry. |
 | Image pull fails | Check the ECR digest, Region, node role pull permissions, node networking, and pod events. |
 | Ingress has no address or targets are unhealthy | Check controller rollout and logs, controller IAM permissions, subnet tags, Ingress events, pod readiness, and ALB target health. |
 | Smoke test returns an unexpected version | It expects a fresh database and consumes work order 1; inspect current order/history rather than blindly retrying. |
@@ -553,3 +583,346 @@ snapshots or DNS/certificates in the correct account and Region. Delete the
 downloaded `iam_policy.json` and saved plans only when no longer needed and
 after confirming their exact paths. Retain state and evidence according to
 your organization's security and retention requirements.
+
+## 12. Windows PowerShell deployment walkthrough
+
+This is the same workflow as sections 3-11, written for PowerShell so you do
+not need to switch shells. Use a single PowerShell terminal from the project
+directory, except for the port-forward test. PowerShell variables do not
+carry over to Bash or another terminal. If you switch terminals, set them
+again. `bash scripts/deploy-stage.sh` requires a working Bash installation;
+the Helm command below is its PowerShell equivalent.
+
+Run commands in order, one at a time, and **stop on an error**. PowerShell
+does not automatically stop on every native-command failure. Check the
+expected result at each checkpoint before continuing. These steps assume a
+fresh disposable lab; investigate existing state, resources, or releases
+instead of blindly recreating or replacing them.
+
+### A. Prepare inputs and optionally test locally
+
+Create or review your ignored `infra\terraform.tfvars` without overwriting an
+existing file. Supply your actual values, not the placeholders:
+
+```hcl
+region        = "us-east-2"
+eks_version   = "<EKS minor version in standard support>"
+operator_cidr = "<your public IPv4>/32"
+```
+
+Check the current public IPv4 from the connection you will use for kubectl:
+
+```powershell
+curl.exe -4 https://checkip.amazonaws.com
+```
+
+Compare it with `operator_cidr`; a VPN can change the address. Recheck EKS
+standard support before each new deployment. Terraform loads this file
+automatically, and its values override `TF_VAR_*` environment variables.
+CLI `-var` or `-var-file` arguments can override the file.
+
+For an optional local baseline:
+
+```powershell
+docker compose up -d --build --wait
+curl.exe -fsS http://127.0.0.1:8080/readyz
+python scripts\smoke.py
+docker compose down
+```
+
+Expect readiness and the smoke-test checks to pass. The test changes local
+work order 1; `docker compose down` retains its volume. Removing the volume
+with `docker compose down -v` deletes the local database data.
+
+### B. Plan and apply Terraform
+
+Set the AWS CLI Region to match `terraform.tfvars` and verify the account:
+
+```powershell
+$env:AWS_REGION = "us-east-2"
+$env:AWS_DEFAULT_REGION = $env:AWS_REGION
+aws sts get-caller-identity
+terraform -chdir=infra init
+terraform -chdir=infra validate
+terraform -chdir=infra state list
+terraform -chdir=infra plan -out=lab.tfplan
+terraform -chdir=infra show -no-color lab.tfplan
+```
+
+If state already contains resources, identify their owner and purpose. Review
+the plan and charges before applying. Never replace existing state to force a
+fresh deployment. The plan and state may contain sensitive information.
+
+After approval:
+
+```powershell
+terraform -chdir=infra apply lab.tfplan
+```
+
+Read the Terraform outputs into this PowerShell session, then configure the
+cluster context:
+
+```powershell
+$CLUSTER = terraform -chdir=infra output -raw cluster
+$REPO = terraform -chdir=infra output -raw repository
+$VPC_ID = terraform -chdir=infra output -raw vpc_id
+$env:DB_HOST = terraform -chdir=infra output -raw db_host
+$SECRET_ARN = terraform -chdir=infra output -raw db_admin_secret_arn
+aws eks update-kubeconfig --region $env:AWS_REGION --name $CLUSTER --alias dispatch-lab
+kubectl config use-context dispatch-lab
+kubectl config current-context
+kubectl get nodes -L topology.kubernetes.io/zone
+```
+
+**Checkpoint:** verify the intended cluster and two ready nodes. Do not copy
+these variables into a different shell and assume they are still set.
+
+### C. Build and push the image
+
+```powershell
+$TAG = (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
+$REGISTRY = ($REPO -split '/')[0]
+$REPO_NAME = ($REPO -split '/')[-1]
+aws ecr get-login-password --region $env:AWS_REGION | docker login --username AWS --password-stdin $REGISTRY
+docker buildx build --platform linux/amd64 --load -t "${REPO}:$TAG" .
+docker push "${REPO}:$TAG"
+$DIGEST = aws ecr describe-images --region $env:AWS_REGION --repository-name $REPO_NAME --image-ids "imageTag=$TAG" --query 'imageDetails[0].imageDigest' --output text
+$IMAGE_DIGEST = "$REPO@$DIGEST"
+Write-Output $IMAGE_DIGEST
+```
+
+**Checkpoint:** the reference must end in a real `@sha256:` digest, not
+`None` or an empty value. Stop and investigate a failed push or lookup.
+Review the ECR image scan before promotion. If returning in a new terminal,
+restore `$REPO`, `$REPO_NAME`, and `$env:AWS_REGION`, then identify your
+previously pushed tag rather than guessing which untagged image to use:
+
+```powershell
+aws ecr describe-images --region $env:AWS_REGION --repository-name $REPO_NAME --query 'imageDetails[*].[imageTags[0],imageDigest,imagePushedAt]' --output table
+```
+
+Set `$TAG` to the chosen tag and repeat the digest lookup above. `None` entries
+are untagged images; don't delete or select them blindly.
+
+### D. Create the database Secret and run the migration
+
+Check the Kubernetes context and verify the namespace is the intended lab.
+For a new namespace:
+
+```powershell
+kubectl config current-context
+kubectl create namespace dispatch-staging
+```
+
+If it already exists, inspect it rather than recreating it. Confirm
+`$env:DB_HOST`, `$SECRET_ARN`, and `$env:AWS_REGION` are set from step B.
+Run the following as **one line**; PowerShell does not use Bash's `\` line
+continuation:
+
+```powershell
+aws secretsmanager get-secret-value --region $env:AWS_REGION --secret-id $SECRET_ARN --query SecretString --output text | python scripts\db-secret.py | kubectl -n dispatch-staging create -f -
+```
+
+**Checkpoint:** expect `secret/dispatch-db created`. If the pipeline fails,
+stop and check each error; do not print or save the Secret's contents. Check
+only its existence with:
+
+```powershell
+kubectl -n dispatch-staging get secret dispatch-db
+```
+
+Then create the ConfigMap and Job:
+
+```powershell
+kubectl -n dispatch-staging create configmap dispatch-schema --from-file=schema.sql
+kubectl -n dispatch-staging apply -f scripts\migrate.yaml
+kubectl -n dispatch-staging wait --for=condition=complete --timeout=180s job/dispatch-migrate
+kubectl -n dispatch-staging logs job/dispatch-migrate
+```
+
+**Checkpoint:** expect `condition met`. If the ConfigMap already exists,
+verify it contains the intended schema before proceeding. `job ... unchanged`
+means an existing Job was not rerun. If the wait times out and logs show
+`CreateContainerConfigError`, inspect the migration pod's Events:
+
+```powershell
+kubectl -n dispatch-staging get pods -l job-name=dispatch-migrate
+$POD = "<migration-pod-name>"
+kubectl -n dispatch-staging describe pod $POD
+kubectl -n dispatch-staging get secret dispatch-db
+```
+
+Replace the placeholder with the actual name. In the December deployment,
+the Secret was missing. Once the
+correct Secret was created, the existing pod retried and the Job completed.
+Other errors need their own diagnosis; don't assume the Secret is always
+the cause.
+
+### E. Deploy and test the API
+
+For the first install, with the verified `$IMAGE_DIGEST` from step C:
+
+```powershell
+helm lint helm
+helm template dispatch helm -n dispatch-staging --set-string "image=$IMAGE_DIGEST"
+helm upgrade --install dispatch helm -n dispatch-staging --set-string "image=$IMAGE_DIGEST" --rollback-on-failure --timeout 5m
+helm -n dispatch-staging status dispatch
+kubectl -n dispatch-staging rollout status deployment/dispatch --timeout=5m
+kubectl -n dispatch-staging get pods -o wide
+```
+
+**Checkpoint:** the release is deployed and the two API pods are ready.
+The migration pod may show `Completed`; that is expected. For later upgrades,
+see section 10: the first-install command does not preserve overrides such as
+an enabled Ingress.
+
+In a **second** PowerShell terminal, start port-forwarding:
+
+```powershell
+kubectl --context dispatch-lab -n dispatch-staging port-forward svc/dispatch 8080:80
+```
+
+`Forwarding from 127.0.0.1:8080` means it is working and stays open; it is
+not stuck. In the first terminal:
+
+```powershell
+curl.exe -fsS http://127.0.0.1:8080/readyz
+python scripts\smoke.py
+```
+
+Expect readiness, one successful and one conflicting concurrent assignment,
+and four history events. Run the smoke test only once on fresh seed data: it
+completes work order 1. Stop port-forwarding with Ctrl+C after testing.
+
+### F. Optional: install the ALB controller
+
+Use the [AWS installation guide](https://docs.aws.amazon.com/eks/latest/userguide/lbc-helm.html)
+to check current compatibility, prerequisites, and the correct IAM policy
+for your AWS partition. The example uses IRSA and the standard AWS partition.
+It creates IAM and Kubernetes resources outside Terraform. Only proceed in
+the intended account; verify whether the policy, role, service account, and
+OIDC provider already exist and whether they are shared.
+
+The policy and chart versions below were used in the December deployment;
+verify they remain appropriate before reusing them:
+
+```powershell
+$LBC_VERSION = "3.6.3"
+$LBC_POLICY_NAME = "field-dispatch-lab-lbc-policy"
+$LBC_ROLE_NAME = "field-dispatch-lab-lbc-role"
+curl.exe -fsSLo iam_policy.json "https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v$LBC_VERSION/docs/install/iam_policy.json"
+Get-Content iam_policy.json
+```
+
+Review the policy. Before creating it, check for the name in your account:
+
+```powershell
+aws iam list-policies --scope Local --query 'Policies[].[PolicyName,Arn]' --output table
+```
+
+If the policy already exists, stop and follow the AWS guide's reuse procedure.
+If it does not, create it and verify `$POLICY_ARN` contains a real ARN:
+
+```powershell
+$POLICY_ARN = aws iam create-policy --policy-name $LBC_POLICY_NAME --policy-document file://iam_policy.json --query 'Policy.Arn' --output text
+Write-Output $POLICY_ARN
+```
+
+After verifying `$CLUSTER`, `$VPC_ID`, `$env:AWS_REGION`, and `$POLICY_ARN` in
+this terminal, create the OIDC association and service account:
+
+```powershell
+eksctl utils associate-iam-oidc-provider --cluster $CLUSTER --region $env:AWS_REGION --approve
+eksctl create iamserviceaccount --cluster $CLUSTER --region $env:AWS_REGION --namespace kube-system --name aws-load-balancer-controller --role-name $LBC_ROLE_NAME --attach-policy-arn $POLICY_ARN --approve
+kubectl -n kube-system describe serviceaccount aws-load-balancer-controller
+```
+
+**Checkpoint:** confirm the service account has the intended
+`eks.amazonaws.com/role-arn` annotation. Then install and check the controller:
+
+```powershell
+helm repo add eks https://aws.github.io/eks-charts
+helm repo update eks
+helm install aws-load-balancer-controller eks/aws-load-balancer-controller -n kube-system --version $LBC_VERSION --set "clusterName=$CLUSTER" --set "region=$env:AWS_REGION" --set "vpcId=$VPC_ID" --set serviceAccount.create=false --set serviceAccount.name=aws-load-balancer-controller
+kubectl -n kube-system rollout status deployment/aws-load-balancer-controller --timeout=5m
+```
+
+Enable the internal Ingress **once**, then inspect it. Running the upgrade
+again creates another Helm revision:
+
+```powershell
+helm upgrade dispatch helm -n dispatch-staging --reuse-values --set ingress.enabled=true --rollback-on-failure --timeout 5m
+kubectl -n dispatch-staging get ingress dispatch
+```
+
+Wait for an address and check target health in the AWS console. An address
+alone does not prove that the targets are healthy. To check the request path
+from an existing API pod inside the VPC:
+
+```powershell
+$ALB_HOST = kubectl -n dispatch-staging get ingress dispatch -o 'jsonpath={.status.loadBalancer.ingress[0].hostname}'
+kubectl -n dispatch-staging exec deployment/dispatch -- python -c "import urllib.request; print(urllib.request.urlopen('http://$ALB_HOST/readyz', timeout=10).read().decode())"
+```
+
+**Checkpoint:** `{"status": "ready"}` verifies the ALB-to-pod-to-database
+path for that request. The ALB is internal and cannot be tested directly from
+an unconnected public laptop. Do not rerun the state-changing smoke test on
+the already completed order.
+
+### G. Manage and clean up
+
+Useful read-only checks:
+
+```powershell
+helm -n dispatch-staging list
+helm -n dispatch-staging history dispatch
+helm -n dispatch-staging get values dispatch -a
+kubectl -n dispatch-staging get deployment,pods,service,ingress
+```
+
+For a new image, repeat step C and use `helm upgrade` with `--reuse-values` as
+explained in section 10. A Helm rollback restores release resources, **not**
+database changes.
+
+When finished, follow section 11's teardown safeguards. After confirming the
+current context and that the lab is disposable, remove the application
+release while the controller is still running:
+
+```powershell
+kubectl config current-context
+helm uninstall dispatch -n dispatch-staging --wait
+kubectl -n dispatch-staging get ingress
+```
+
+Wait for the specific ALB, target groups, and controller-managed security
+groups to disappear from AWS. If you installed the controller and confirmed
+that its release, service account, role, and policy are dedicated to this
+lab, remove them:
+
+```powershell
+helm uninstall aws-load-balancer-controller -n kube-system --wait
+eksctl delete iamserviceaccount --cluster $CLUSTER --region $env:AWS_REGION --namespace kube-system --name aws-load-balancer-controller --wait
+aws iam delete-policy --policy-arn $POLICY_ARN
+```
+
+Check that the variables still reference the recorded lab resources before
+running these commands. Do not remove a shared OIDC provider. Then delete the
+dedicated namespace and review the destroy plan:
+
+```powershell
+kubectl delete namespace dispatch-staging
+terraform -chdir=infra plan -destroy -out=lab-destroy.tfplan
+terraform -chdir=infra show -no-color lab-destroy.tfplan
+```
+
+Only after reviewing and approving the destructive plan:
+
+```powershell
+terraform -chdir=infra apply lab-destroy.tfplan
+terraform -chdir=infra state list
+```
+
+The lab's RDS destroy deletes data without a final snapshot; ECR images are
+also deleted. Verify actual AWS resources are gone as described in section 11;
+an empty Terraform state alone is not sufficient. Costs continue until the
+relevant AWS resources are removed.
