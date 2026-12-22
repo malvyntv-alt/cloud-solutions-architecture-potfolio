@@ -37,6 +37,6 @@ These estimates exclude storage, monitoring, API requests, load balancer capacit
 
 1. Confirm the AWS account, spending window, alerts and teardown owner. Lightweight dev supports Cart and Media only. Use full dev for checkout.
 2. Review the [54 remaining security findings](checkov.md), especially log and vault encryption, public access controls and preflight handling. Keep test data synthetic.
-3. Bootstrap state and initialize the S3 backend using the [root instructions](../../README.md#start-in-dev). Inspect a fresh plan with state locking enabled.
+3. Bootstrap state and initialize the S3 backend using the [setup instructions](marketplace.md#start-in-dev). Inspect a fresh plan with state locking enabled.
 4. Start full dev without application tags. Establish private migration access, create database users, run the four migrations and publish immutable images using the [backend guide](../../microservices/README.md). Replace every sample ARN and image tag before planning the service rollout.
 5. Verify authentication, checkout, uploads, event delivery and restoration in AWS. Track retained snapshots, objects, images and recovery points after teardown. Stopping ECS alone leaves network and database costs running.

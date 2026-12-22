@@ -1,26 +1,24 @@
 # Portfolio ownership and layout
 
-The exact owner-selected names are cloud-solutions-architecture-portfolio and Architecture-case-studies. The current project is auto-financing-quotes-platform.
+[Portfolio home](../README.md) / [Case studies](../Architecture-case-studies/README.md)
 
-This is one Git repository, not a submodule collection. Both existing local repositories remain untouched. The latest tracked standalone project files were copied, excluding raw deployment logs and private/generated artifacts. Existing deployment records were preserved as historical evidence.
+Each project lives in an ordinary folder under `Architecture-case-studies/`. Run application and Terraform commands from the directory specified in the project README. GitHub Actions workflows run from the portfolio's [root workflow directory](../.github/workflows/).
 
-## Working directories
+## Validation
 
-| Operation | Working directory |
-|---|---|
-| Portfolio index / link checks | Portfolio root |
-| Python application/tests | Architecture-case-studies/auto-financing-quotes-platform |
-| Local deployment helpers | Project folder; helpers locate it via their own paths |
-| Terraform | Project folder, using -chdir=infra/... |
-| GitHub workflow definitions | Portfolio-root .github/workflows |
-| GitHub Docker build context | Architecture-case-studies/auto-financing-quotes-platform |
+Run `python scripts/verify-portfolio.py` from the portfolio root to check links, layout and tracked file boundaries. Configure repository-specific OIDC trust and environment variables before publishing images.
 
-Root CI is named auto-financing-checks. The manual auto-financing-build-images workflow depends on those checks and uses project-scoped Dockerfiles/context. Future projects need their own CI jobs/workflows.
+## Auto-Financing local example
 
-The new repository has no inherited remote or Git history. Existing AWS names/defaults are preserved; no infrastructure or backend migration occurred. Configure OIDC trust for the portfolio repository before attempting image publishing.
+From this portfolio root, with Python 3.12+:
+
+```powershell
+Set-Location Architecture-case-studies/auto-financing-quotes-platform
+python -m app.server
+```
+
+Open http://127.0.0.1:8080. Local queue, identity and email inbox are simulations. See the project README for tests, deployment and limits.
 
 ## Adding projects
 
 Add a sibling folder under Architecture-case-studies, document status/ownership/decisions/evidence, update both indexes and CI, then run link/artifact checks. Keep project files local to the project and shared portfolio policy at the root.
-
-A future repository-wide license is an owner decision and has not been invented.
