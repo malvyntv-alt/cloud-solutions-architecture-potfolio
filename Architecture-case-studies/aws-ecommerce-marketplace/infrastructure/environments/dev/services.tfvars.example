@@ -1,0 +1,18 @@
+# Full disposable sandbox only. Replace example secret ARNs and immutable ECR tags.
+# Provision repositories and database roles first. Apply the four SQL migrations.
+lightweight       = false
+simulate_payments = true
+image_tags = {
+  catalog  = "v1"
+  cart     = "v1"
+  orders   = "v1"
+  payments = "v1"
+  sellers  = "v1"
+  media    = "v1"
+}
+db_secrets = {
+  catalog  = "arn:aws:secretsmanager:us-east-1:123456789012:secret:catalog-abcdef"
+  orders   = "arn:aws:secretsmanager:us-east-1:123456789012:secret:orders-abcdef"
+  payments = "arn:aws:secretsmanager:us-east-1:123456789012:secret:payments-abcdef"
+  sellers  = "arn:aws:secretsmanager:us-east-1:123456789012:secret:sellers-abcdef"
+}

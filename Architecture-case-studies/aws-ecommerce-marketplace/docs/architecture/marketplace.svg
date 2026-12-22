@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1020" width="1600" height="1020" role="img" aria-labelledby="title desc">
+<title id="title">AWS ecommerce marketplace</title>
+<desc id="desc">The browser gets the site through CloudFront, authenticates with Cognito and calls API Gateway separately. A private load balancer routes to ECS services. Order events go through EventBridge and SQS to Lambda.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#48657b"/></marker></defs>
+<rect x="0" y="0" width="1600" height="1020" rx="0" fill="#f3f7fa" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="120" rx="0" fill="#142940" stroke="none" stroke-width="2"/>
+<rect x="42" y="29" width="7" height="63" rx="3" fill="#ffab44" stroke="none" stroke-width="2"/>
+<text x="70" y="61" fill="white" font-family="Arial" font-size="41" font-weight="700" text-anchor="start">AWS ecommerce marketplace</text>
+<text x="71" y="94" fill="#c6d7e6" font-family="Arial" font-size="21" font-weight="400" text-anchor="start">Production design   /   Browser requests, private services and background processing</text>
+<text x="1550" y="56" fill="#9fbdd6" font-family="Arial" font-size="16" font-weight="700" text-anchor="end">PRIMARY REGION</text>
+<text x="1550" y="89" fill="white" font-family="Arial" font-size="25" font-weight="700" text-anchor="end">us-east-1</text>
+<text x="42" y="165" fill="#425d72" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">01   CLIENT</text>
+<text x="355" y="165" fill="#425d72" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">02   PUBLIC ENDPOINTS</text>
+<text x="715" y="165" fill="#425d72" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">03   SITE ORIGIN</text>
+<text x="1175" y="165" fill="#425d72" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">04   RECOVERY</text>
+<rect x="42" y="188" width="230" height="384" rx="14" fill="#142940" stroke="none" stroke-width="2"/>
+<g fill="none" stroke="#8fd9e2" stroke-width="3"><rect x="105" y="228" width="104" height="72" rx="7"/><path d="M105 246h104 M116 237h6m6 0h6 M143 264h8l5 16h27l5-12h-34"/><circle cx="160" cy="288" r="2"/><circle cx="180" cy="288" r="2"/></g>
+<text x="157" y="351" fill="white" font-family="Arial" font-size="25" font-weight="700" text-anchor="middle">Shoppers</text>
+<text x="157" y="383" fill="white" font-family="Arial" font-size="25" font-weight="700" text-anchor="middle">and sellers</text>
+<text x="157" y="439" fill="#c2d9e9" font-family="Arial" font-size="20" font-weight="400" text-anchor="middle">Web browser</text>
+<text x="157" y="476" fill="#c2d9e9" font-family="Arial" font-size="18" font-weight="400" text-anchor="middle">Loads the site,</text>
+<text x="157" y="503" fill="#c2d9e9" font-family="Arial" font-size="18" font-weight="400" text-anchor="middle">signs in and sends</text>
+<text x="157" y="530" fill="#c2d9e9" font-family="Arial" font-size="18" font-weight="400" text-anchor="middle">a token with API calls.</text>
+<path d="M272 235H350" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M272 380H350" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M272 525H350" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="355" y="188" width="275" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="356" y="203" width="6" height="64" rx="3" fill="#175fa5" stroke="none" stroke-width="2"/>
+<text x="377" y="226" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">CloudFront + WAF</text>
+<text x="377" y="258" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Storefront delivery</text>
+<rect x="355" y="333" width="275" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="356" y="348" width="6" height="64" rx="3" fill="#175fa5" stroke="none" stroke-width="2"/>
+<text x="377" y="371" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Amazon Cognito</text>
+<text x="377" y="403" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Sign-in and JWT issuance</text>
+<rect x="355" y="478" width="275" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="356" y="493" width="6" height="64" rx="3" fill="#175fa5" stroke="none" stroke-width="2"/>
+<text x="377" y="516" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">API Gateway</text>
+<text x="377" y="548" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">HTTP API checks the JWT</text>
+<path d="M630 235H710" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="715" y="188" width="385" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="716" y="203" width="6" height="64" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="737" y="226" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Amazon S3</text>
+<text x="737" y="258" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Private site bucket with origin access</text>
+<rect x="1175" y="188" width="383" height="94" rx="14" fill="#e3efed" stroke="none" stroke-width="2"/>
+<text x="1194" y="222" fill="#00786d" font-family="Arial" font-size="22" font-weight="700" text-anchor="start">AWS Backup</text>
+<text x="1194" y="249" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Aurora and cart copies to us-west-2</text>
+<text x="1194" y="271" fill="#425d72" font-family="Arial" font-size="17" font-weight="400" text-anchor="start">Manual restore and failover</text>
+<rect x="715" y="320" width="385" height="425" rx="14" fill="#fff2e5" stroke="#e4bb8d" stroke-width="2"/>
+<text x="738" y="355" fill="#b8530c" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">PRIVATE COMPUTE   /   TWO AZs</text>
+<rect x="738" y="382" width="339" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="739" y="397" width="6" height="64" rx="3" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="760" y="420" fill="#b8530c" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Internal ALB</text>
+<text x="760" y="452" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Routes by service path</text>
+<path d="M630 525H682V429H733" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="681" y="553" fill="#425d72" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle">VPC link</text>
+<path d="M907 476V533" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="923" y="513" fill="#425d72" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">HTTPS</text>
+<rect x="738" y="538" width="339" height="181" rx="14" fill="white" stroke="#e4bb8d" stroke-width="2"/>
+<text x="757" y="575" fill="#b8530c" font-family="Arial" font-size="24" font-weight="700" text-anchor="start">Amazon ECS on Fargate</text>
+<rect x="755" y="596" width="97" height="41" rx="8" fill="#fff1df" stroke="none" stroke-width="2"/>
+<text x="803" y="623" fill="#142940" font-family="Arial" font-size="17" font-weight="700" text-anchor="middle">Catalog</text>
+<rect x="859" y="596" width="97" height="41" rx="8" fill="#fff1df" stroke="none" stroke-width="2"/>
+<text x="907" y="623" fill="#142940" font-family="Arial" font-size="17" font-weight="700" text-anchor="middle">Cart</text>
+<rect x="963" y="596" width="97" height="41" rx="8" fill="#fff1df" stroke="none" stroke-width="2"/>
+<text x="1011" y="623" fill="#142940" font-family="Arial" font-size="17" font-weight="700" text-anchor="middle">Orders</text>
+<rect x="755" y="647" width="97" height="41" rx="8" fill="#fff1df" stroke="none" stroke-width="2"/>
+<text x="803" y="674" fill="#142940" font-family="Arial" font-size="17" font-weight="700" text-anchor="middle">Payments</text>
+<rect x="859" y="647" width="97" height="41" rx="8" fill="#fff1df" stroke="none" stroke-width="2"/>
+<text x="907" y="674" fill="#142940" font-family="Arial" font-size="17" font-weight="700" text-anchor="middle">Sellers</text>
+<rect x="963" y="647" width="97" height="41" rx="8" fill="#fff1df" stroke="none" stroke-width="2"/>
+<text x="1011" y="674" fill="#142940" font-family="Arial" font-size="17" font-weight="700" text-anchor="middle">Media</text>
+<text x="1175" y="355" fill="#00786d" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">05   APPLICATION DATA</text>
+<rect x="1175" y="382" width="383" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1176" y="397" width="6" height="64" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="1197" y="420" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">RDS Proxy + Aurora</text>
+<text x="1197" y="452" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">PostgreSQL transactions</text>
+<path d="M1137 429H1170" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1175" y="501" width="383" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1176" y="516" width="6" height="64" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="1197" y="539" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">DynamoDB</text>
+<text x="1197" y="571" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Shopping carts</text>
+<path d="M1137 548H1170" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1175" y="620" width="383" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1176" y="635" width="6" height="64" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="1197" y="658" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">ElastiCache for Valkey</text>
+<text x="1197" y="690" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Shared cache</text>
+<path d="M1137 667H1170" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1077 605H1137 M1137 429V667" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="42" y="606" width="588" height="139" rx="14" fill="#e6eff8" stroke="none" stroke-width="2"/>
+<text x="63" y="637" fill="#175fa5" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">REQUEST PATHS</text>
+<text x="63" y="669" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">The browser calls the API directly. WAF protects the site.</text>
+<text x="63" y="701" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">API Gateway connects to the internal load balancer</text>
+<text x="63" y="726" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">over HTTPS. Image tags select which services run.</text>
+<text x="42" y="789" fill="#7045aa" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">06   ORDER EVENTS</text>
+<path d="M1020 719V770H277V804" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="42" y="810" width="300" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="43" y="825" width="6" height="64" rx="3" fill="#7045aa" stroke="none" stroke-width="2"/>
+<text x="64" y="848" fill="#7045aa" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">EventBridge</text>
+<text x="64" y="880" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Matches order events</text>
+<path d="M342 857H395" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="400" y="810" width="284" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="401" y="825" width="6" height="64" rx="3" fill="#7045aa" stroke="none" stroke-width="2"/>
+<text x="422" y="848" fill="#7045aa" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Amazon SQS</text>
+<text x="422" y="880" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Retries and dead letters</text>
+<path d="M684 857H738" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="743" y="810" width="357" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="744" y="825" width="6" height="64" rx="3" fill="#7045aa" stroke="none" stroke-width="2"/>
+<text x="765" y="848" fill="#7045aa" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">AWS Lambda</text>
+<text x="765" y="880" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Sample worker logs event IDs</text>
+<path d="M1077 692H1117V856H1170" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1175" y="810" width="383" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1176" y="825" width="6" height="64" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="1197" y="848" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">S3 + Lambda</text>
+<text x="1197" y="880" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Uploads trigger metadata writes</text>
+<rect x="0" y="942" width="1600" height="78" rx="0" fill="#142940" stroke="none" stroke-width="2"/>
+<text x="42" y="989" fill="#ffb355" font-family="Arial" font-size="18" font-weight="700" text-anchor="start">OPERATIONS</text>
+<text x="205" y="989" fill="white" font-family="Arial" font-size="22" font-weight="400" text-anchor="start">CloudWatch logs and alarms    /    SNS alerts    /    VPC flow and ALB access logs in S3    /    Optional CloudTrail</text>
+</svg>

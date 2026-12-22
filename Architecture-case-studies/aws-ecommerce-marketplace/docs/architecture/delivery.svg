@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1020" width="1600" height="1020" role="img" aria-labelledby="title desc">
+<title id="title">CI/CD for the AWS ecommerce marketplace</title>
+<desc id="desc">Pull requests trigger parallel checks. A manual build publishes an image to ECR. An operator updates the image tag and runs Terraform delivery from main to deploy to ECS.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#48657b"/></marker></defs>
+<rect x="0" y="0" width="1600" height="1020" rx="0" fill="#f3f7fa" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="120" rx="0" fill="#142940" stroke="none" stroke-width="2"/>
+<rect x="42" y="29" width="7" height="63" rx="3" fill="#ffab44" stroke="none" stroke-width="2"/>
+<text x="70" y="61" fill="white" font-family="Arial" font-size="41" font-weight="700" text-anchor="start">AWS ecommerce delivery pipeline</text>
+<text x="71" y="94" fill="#c6d7e6" font-family="Arial" font-size="21" font-weight="400" text-anchor="start">GitHub Actions   /   Infrastructure checks, container publishing and ECS deployment</text>
+<text x="1554" y="54" fill="#9fbdd6" font-family="Arial" font-size="16" font-weight="700" text-anchor="end">DEV   /   PROD   /   DR</text>
+<text x="1554" y="88" fill="white" font-family="Arial" font-size="25" font-weight="700" text-anchor="end">Architecture  04</text>
+<text x="42" y="165" fill="#175fa5" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">01   PULL REQUEST CHECKS</text>
+<text x="1557" y="165" fill="#425d72" font-family="Arial" font-size="18" font-weight="400" text-anchor="end">Three independent workflows</text>
+<rect x="42" y="188" width="477" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="43" y="204" width="6" height="94" rx="3" fill="#175fa5" stroke="none" stroke-width="2"/>
+<text x="64" y="226" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Terraform CI</text>
+<text x="64" y="263" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Format, validate and lint all four roots.</text>
+<text x="64" y="291" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Run mock plans and backup checker tests.</text>
+<rect x="560" y="188" width="477" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="561" y="204" width="6" height="94" rx="3" fill="#175fa5" stroke="none" stroke-width="2"/>
+<text x="582" y="226" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Application CI</text>
+<text x="582" y="263" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Compile the Python handlers and build</text>
+<text x="582" y="291" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">each available service Dockerfile.</text>
+<rect x="1078" y="188" width="480" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1079" y="204" width="6" height="94" rx="3" fill="#175fa5" stroke="none" stroke-width="2"/>
+<text x="1100" y="226" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Infrastructure security</text>
+<text x="1100" y="263" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Checkov scans Terraform. Run Snyk</text>
+<text x="1100" y="291" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">manually on main with a configured token.</text>
+<text x="43" y="350" fill="#425d72" font-family="Arial" font-size="20" font-weight="400" text-anchor="start">Pushes to main also run Terraform CI and Checkov. Only Terraform CI is a direct dependency of Terraform delivery.</text>
+<text x="42" y="408" fill="#b8530c" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">02   PUBLISH A SERVICE IMAGE</text>
+<text x="1557" y="408" fill="#425d72" font-family="Arial" font-size="18" font-weight="400" text-anchor="end">Manual run from main   /   Requires an existing ECR repository</text>
+<rect x="42" y="431" width="337" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="43" y="447" width="6" height="94" rx="3" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="64" y="469" fill="#b8530c" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Select a service</text>
+<text x="64" y="506" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Choose a service and its</text>
+<text x="64" y="534" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">target GitHub environment.</text>
+<path d="M379 494H430" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="435" y="431" width="337" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="436" y="447" width="6" height="94" rx="3" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="457" y="469" fill="#b8530c" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Build with Docker</text>
+<text x="457" y="506" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Build the selected service</text>
+<text x="457" y="534" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">from its Dockerfile.</text>
+<path d="M772 494H823" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="828" y="431" width="337" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="829" y="447" width="6" height="94" rx="3" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="850" y="469" fill="#b8530c" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Push to Amazon ECR</text>
+<text x="850" y="506" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Assume the ECR role via OIDC.</text>
+<text x="850" y="534" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Tag the image with the Git SHA.</text>
+<path d="M1165 494H1216" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1221" y="431" width="337" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1222" y="447" width="6" height="94" rx="3" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="1243" y="469" fill="#b8530c" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Set the release tag</text>
+<text x="1243" y="506" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Update image_tags in</text>
+<text x="1243" y="534" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">TF_CONFIG_JSON manually.</text>
+<text x="42" y="617" fill="#00786d" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">03   DEPLOY WITH TERRAFORM</text>
+<text x="1557" y="617" fill="#425d72" font-family="Arial" font-size="18" font-weight="400" text-anchor="end">Separate manual run from main   /   Plan and apply each generate a fresh plan</text>
+<rect x="42" y="640" width="337" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="43" y="656" width="6" height="94" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="64" y="678" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Run Terraform CI</text>
+<text x="64" y="715" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Delivery waits for the reusable</text>
+<text x="64" y="743" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">checks to pass.</text>
+<path d="M379 703H430" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="435" y="640" width="337" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="436" y="656" width="6" height="94" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="457" y="678" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Assume the AWS role</text>
+<text x="457" y="715" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Use OIDC and the S3 state</text>
+<text x="457" y="743" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">key for this environment.</text>
+<path d="M772 703H823" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="828" y="640" width="337" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="829" y="656" width="6" height="94" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="850" y="678" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Plan changes</text>
+<text x="850" y="715" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Confirm operation, stage and</text>
+<text x="850" y="743" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">commit SHA for writes.</text>
+<path d="M1165 703H1216" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1221" y="640" width="337" height="126" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1222" y="656" width="6" height="94" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="1243" y="678" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Apply to Amazon ECS</text>
+<text x="1243" y="715" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Terraform updates the task</text>
+<text x="1243" y="743" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">definition and ECS service.</text>
+<rect x="42" y="800" width="1516" height="102" rx="14" fill="#e1eeef" stroke="none" stroke-width="2"/>
+<text x="65" y="840" fill="#00786d" font-family="Arial" font-size="22" font-weight="700" text-anchor="start">Deployment safeguards</text>
+<text x="65" y="875" fill="#142940" font-family="Arial" font-size="21" font-weight="400" text-anchor="start">Normal apply rejects deletions and replacements. The separate destroy option is limited to dev. Configure production reviewers in GitHub.</text>
+<rect x="0" y="936" width="1600" height="84" rx="0" fill="#142940" stroke="none" stroke-width="2"/>
+<text x="42" y="986" fill="#ffbb63" font-family="Arial" font-size="17" font-weight="700" text-anchor="start">RELEASE STATUS</text>
+<text x="255" y="986" fill="white" font-family="Arial" font-size="22" font-weight="400" text-anchor="start">The workflows are defined. Publishing needs service Dockerfiles, AWS roles and GitHub environment settings.</text>
+</svg>

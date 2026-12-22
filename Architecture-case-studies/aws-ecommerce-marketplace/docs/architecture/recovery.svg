@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1020" width="1600" height="1020" role="img" aria-labelledby="title desc">
+<title id="title">Cross-region disaster recovery</title>
+<desc id="desc">AWS Backup schedules Aurora and DynamoDB backups in us-east-1 and copies them to us-west-2. Operators restore, reconnect, verify and switch traffic manually.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#48657b"/></marker></defs>
+<rect x="0" y="0" width="1600" height="1020" rx="0" fill="#f3f7fa" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="120" rx="0" fill="#142940" stroke="none" stroke-width="2"/>
+<rect x="42" y="29" width="7" height="63" rx="3" fill="#ffab44" stroke="none" stroke-width="2"/>
+<text x="70" y="61" fill="white" font-family="Arial" font-size="41" font-weight="700" text-anchor="start">Cross-region disaster recovery</text>
+<text x="71" y="94" fill="#c6d7e6" font-family="Arial" font-size="21" font-weight="400" text-anchor="start">AWS ecommerce marketplace   /   Backup and restore strategy</text>
+<text x="1554" y="54" fill="#9fbdd6" font-family="Arial" font-size="16" font-weight="700" text-anchor="end">PRODUCTION DESIGN</text>
+<text x="1554" y="88" fill="white" font-family="Arial" font-size="25" font-weight="700" text-anchor="end">Architecture  05</text>
+<text x="42" y="167" fill="#175fa5" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">01   AUTOMATED BACKUPS</text>
+<text x="1556" y="167" fill="#425d72" font-family="Arial" font-size="19" font-weight="400" text-anchor="end">AWS Backup schedule   /   Daily at 05:00 UTC</text>
+<rect x="42" y="190" width="850" height="318" rx="14" fill="#e5effa" stroke="#c7dbed" stroke-width="2"/>
+<rect x="1082" y="190" width="476" height="318" rx="14" fill="#def1ed" stroke="#bedfd8" stroke-width="2"/>
+<text x="69" y="235" fill="#175fa5" font-family="Arial" font-size="25" font-weight="700" text-anchor="start">Primary region</text>
+<text x="864" y="235" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="end">us-east-1</text>
+<text x="1110" y="235" fill="#00786d" font-family="Arial" font-size="25" font-weight="700" text-anchor="start">Recovery region</text>
+<text x="1530" y="235" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="end">us-west-2</text>
+<rect x="68" y="267" width="324" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="69" y="282" width="6" height="64" rx="3" fill="#175fa5" stroke="none" stroke-width="2"/>
+<text x="90" y="305" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Aurora PostgreSQL</text>
+<text x="90" y="337" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Marketplace database</text>
+<rect x="68" y="387" width="324" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="69" y="402" width="6" height="64" rx="3" fill="#175fa5" stroke="none" stroke-width="2"/>
+<text x="90" y="425" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Amazon DynamoDB</text>
+<text x="90" y="457" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Shopping cart table</text>
+<path d="M392 314H437V374H471" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M392 434H437V374" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round"/>
+<rect x="476" y="282" width="389" height="184" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<text x="500" y="319" fill="#175fa5" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">AWS BACKUP VAULT</text>
+<text x="500" y="358" fill="#142940" font-family="Arial" font-size="25" font-weight="700" text-anchor="start">market-prod</text>
+<text x="500" y="409" fill="#175fa5" font-family="Arial" font-size="35" font-weight="700" text-anchor="start">14 days</text>
+<text x="500" y="438" fill="#425d72" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Recovery point retention</text>
+<rect x="1110" y="282" width="420" height="184" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<text x="1134" y="319" fill="#00786d" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">AWS BACKUP VAULT</text>
+<text x="1134" y="358" fill="#142940" font-family="Arial" font-size="25" font-weight="700" text-anchor="start">market-prod-copy</text>
+<text x="1134" y="409" fill="#00786d" font-family="Arial" font-size="35" font-weight="700" text-anchor="start">30 days</text>
+<text x="1134" y="438" fill="#425d72" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Recovery point retention</text>
+<path d="M865 374H1104" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="987" y="340" fill="#425d72" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle">Cross-region</text>
+<text x="987" y="362" fill="#425d72" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle">copy</text>
+<text x="42" y="565" fill="#b8530c" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">02   MANUAL RECOVERY</text>
+<text x="1556" y="565" fill="#425d72" font-family="Arial" font-size="19" font-weight="400" text-anchor="end">The separate DR stack starts with empty data stores.</text>
+<rect x="42" y="593" width="337" height="197" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="62" y="614" width="37" height="37" rx="9" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="81" y="640" fill="white" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">1</text>
+<text x="112" y="640" fill="#142940" font-family="Arial" font-size="22" font-weight="700" text-anchor="start">Select copies</text>
+<text x="62" y="690" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Check both recovery points,</text>
+<text x="62" y="721" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">their timestamps and access</text>
+<text x="62" y="752" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">to the encryption keys.</text>
+<path d="M379 692H430" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="435" y="593" width="337" height="197" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="455" y="614" width="37" height="37" rx="9" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="474" y="640" fill="white" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">2</text>
+<text x="505" y="640" fill="#142940" font-family="Arial" font-size="22" font-weight="700" text-anchor="start">Restore data</text>
+<text x="455" y="690" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Restore the Aurora cluster</text>
+<text x="455" y="721" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">and its instance. Restore the</text>
+<text x="455" y="752" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">cart table under a new name.</text>
+<path d="M772 692H823" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="828" y="593" width="337" height="197" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="848" y="614" width="37" height="37" rx="9" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="867" y="640" fill="white" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">3</text>
+<text x="898" y="640" fill="#142940" font-family="Arial" font-size="22" font-weight="700" text-anchor="start">Reconnect services</text>
+<text x="848" y="690" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Point workloads at restored</text>
+<text x="848" y="721" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">data. Recover images, assets,</text>
+<text x="848" y="752" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">secrets and identity settings.</text>
+<path d="M1165 692H1216" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1221" y="593" width="337" height="197" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1241" y="614" width="37" height="37" rx="9" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="1260" y="640" fill="white" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">4</text>
+<text x="1291" y="640" fill="#142940" font-family="Arial" font-size="22" font-weight="700" text-anchor="start">Verify and cut over</text>
+<text x="1241" y="690" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Check orders, carts and sign-in.</text>
+<text x="1241" y="721" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">After approval, switch traffic</text>
+<text x="1241" y="752" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">and monitor errors.</text>
+<rect x="42" y="818" width="1516" height="91" rx="14" fill="#e8e5f5" stroke="none" stroke-width="2"/>
+<text x="64" y="854" fill="#7045aa" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Recovery rehearsal</text>
+<text x="64" y="885" fill="#142940" font-family="Arial" font-size="21" font-weight="400" text-anchor="start">Restore in isolation and keep live traffic unchanged. Measure data loss and elapsed recovery time against agreed targets.</text>
+<rect x="0" y="941" width="1600" height="79" rx="0" fill="#142940" stroke="none" stroke-width="2"/>
+<text x="42" y="989" fill="#ffbb63" font-family="Arial" font-size="18" font-weight="700" text-anchor="start">COVERAGE</text>
+<text x="201" y="989" fill="white" font-family="Arial" font-size="21" font-weight="400" text-anchor="start">The plan covers Aurora and DynamoDB only. S3 objects, ECR images and Cognito users need separate recovery procedures.</text>
+</svg>

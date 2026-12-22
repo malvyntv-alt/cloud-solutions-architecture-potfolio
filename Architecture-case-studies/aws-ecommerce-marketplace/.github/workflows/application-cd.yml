@@ -1,0 +1,41 @@
+name: Publish service image
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        type: choice
+        options: [cart, catalog, orders, payments, media, sellers]
+        required: true
+      stage:
+        type: choice
+        options: [dev, prod, dr]
+        required: true
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    environment: ${{ inputs.stage }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SERVICE: ${{ inputs.service }}
+      PREFIX: ${{ vars.MARKET_NAME }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: |
+          test -n "$PREFIX"
+          docker build -t "market:$GITHUB_SHA" "microservices/$SERVICE"
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.ECR_ROLE_ARN }}
+          aws-region: ${{ vars.MARKET_REGION }}
+      - run: |
+          set -euo pipefail
+          url=$(aws ecr describe-repositories --repository-names "$PREFIX/$SERVICE" --query 'repositories[0].repositoryUri' --output text)
+          aws ecr get-login-password | docker login --username AWS --password-stdin "${url%%/*}"
+          docker tag "market:$GITHUB_SHA" "$url:$GITHUB_SHA"
+          docker push "$url:$GITHUB_SHA"

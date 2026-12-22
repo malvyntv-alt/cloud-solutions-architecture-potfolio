@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1020" width="1600" height="1020" role="img" aria-labelledby="title desc">
+<title id="title">Marketplace VPC and routing</title>
+<desc id="desc">Production uses two private subnets and two public subnets. Each private subnet routes internet traffic through its own NAT gateway. The API enters through a VPC link.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#48657b"/></marker></defs>
+<rect x="0" y="0" width="1600" height="1020" rx="0" fill="#f3f7fa" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="120" rx="0" fill="#142940" stroke="none" stroke-width="2"/>
+<rect x="42" y="29" width="7" height="63" rx="3" fill="#ffab44" stroke="none" stroke-width="2"/>
+<text x="70" y="61" fill="white" font-family="Arial" font-size="41" font-weight="700" text-anchor="start">Marketplace VPC and network routing</text>
+<text x="71" y="94" fill="#c6d7e6" font-family="Arial" font-size="21" font-weight="400" text-anchor="start">Production design   /   us-east-1   /   Two Availability Zones</text>
+<text x="1550" y="52" fill="#9fbdd6" font-family="Arial" font-size="16" font-weight="700" text-anchor="end">VPC ADDRESS SPACE</text>
+<text x="1550" y="90" fill="white" font-family="Arial" font-size="29" font-weight="700" text-anchor="end">10.44.0.0/16</text>
+<text x="42" y="166" fill="#175fa5" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">01   OUTBOUND ROUTES</text>
+<text x="990" y="166" fill="#b8530c" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">02   API REQUESTS AND SECURITY GROUPS</text>
+<rect x="42" y="190" width="893" height="735" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="211" y="212" width="555" height="60" rx="14" fill="#142940" stroke="none" stroke-width="2"/>
+<text x="488" y="250" fill="white" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle">Internet gateway   /   Shared public route table</text>
+<text x="270" y="318" fill="#142940" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">Availability Zone 1</text>
+<path d="M92 338V242H206" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="64" y="338" width="412" height="147" rx="14" fill="#e7f1fc" stroke="none" stroke-width="2"/>
+<text x="86" y="370" fill="#175fa5" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">PUBLIC SUBNET</text>
+<text x="454" y="371" fill="#175fa5" font-family="Arial" font-size="20" font-weight="700" text-anchor="end">10.44.0.0/24</text>
+<text x="86" y="416" fill="#142940" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">NAT gateway 1  +  Elastic IP</text>
+<text x="86" y="457" fill="#425d72" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">0.0.0.0/0 via the internet gateway</text>
+<path d="M270 545V491" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="64" y="545" width="412" height="195" rx="14" fill="#fff0df" stroke="none" stroke-width="2"/>
+<text x="86" y="579" fill="#b8530c" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">PRIVATE SUBNET</text>
+<text x="454" y="580" fill="#b8530c" font-family="Arial" font-size="20" font-weight="700" text-anchor="end">10.44.2.0/24</text>
+<text x="86" y="623" fill="#142940" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Private route table 1</text>
+<text x="86" y="658" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">0.0.0.0/0 via NAT gateway 1</text>
+<text x="86" y="694" fill="#425d72" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Compute, database and cache</text>
+<text x="86" y="717" fill="#425d72" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">share this subnet tier.</text>
+<path d="M270 740V795" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="706" y="318" fill="#142940" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">Availability Zone 2</text>
+<path d="M884 338V242H771" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="500" y="338" width="412" height="147" rx="14" fill="#e7f1fc" stroke="none" stroke-width="2"/>
+<text x="522" y="370" fill="#175fa5" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">PUBLIC SUBNET</text>
+<text x="890" y="371" fill="#175fa5" font-family="Arial" font-size="20" font-weight="700" text-anchor="end">10.44.1.0/24</text>
+<text x="522" y="416" fill="#142940" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">NAT gateway 2  +  Elastic IP</text>
+<text x="522" y="457" fill="#425d72" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">0.0.0.0/0 via the internet gateway</text>
+<path d="M706 545V491" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="500" y="545" width="412" height="195" rx="14" fill="#fff0df" stroke="none" stroke-width="2"/>
+<text x="522" y="579" fill="#b8530c" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">PRIVATE SUBNET</text>
+<text x="890" y="580" fill="#b8530c" font-family="Arial" font-size="20" font-weight="700" text-anchor="end">10.44.3.0/24</text>
+<text x="522" y="623" fill="#142940" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Private route table 2</text>
+<text x="522" y="658" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">0.0.0.0/0 via NAT gateway 2</text>
+<text x="522" y="694" fill="#425d72" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Compute, database and cache</text>
+<text x="522" y="717" fill="#425d72" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">share this subnet tier.</text>
+<path d="M706 740V795" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="64" y="800" width="848" height="101" rx="14" fill="#e1f2ef" stroke="none" stroke-width="2"/>
+<text x="88" y="841" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Gateway endpoints   /   Amazon S3 and DynamoDB</text>
+<text x="88" y="876" fill="#142940" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Both private route tables send matching AWS traffic directly to the endpoints.</text>
+<rect x="990" y="190" width="568" height="62" rx="14" fill="#142940" stroke="none" stroke-width="2"/>
+<text x="1274" y="229" fill="white" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle">Amazon API Gateway   /   JWT authorization</text>
+<path d="M1274 252V286" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1292" y="275" fill="#425d72" font-family="Arial" font-size="17" font-weight="700" text-anchor="start">Private integration</text>
+<rect x="990" y="291" width="568" height="67" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="991" y="301" width="6" height="47" rx="3" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="1274.0" y="320" fill="#b8530c" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">VPC link interfaces</text>
+<text x="1274.0" y="344" fill="#425d72" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle">Security group  /  link</text>
+<path d="M1274 358V409" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1292" y="398" fill="#425d72" font-family="Arial" font-size="17" font-weight="700" text-anchor="start">HTTPS 443</text>
+<rect x="990" y="414" width="568" height="67" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="991" y="424" width="6" height="47" rx="3" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="1274.0" y="443" fill="#b8530c" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">Internal Application Load Balancer</text>
+<text x="1274.0" y="467" fill="#425d72" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle">Security group  /  alb</text>
+<path d="M1274 481V532" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1292" y="521" fill="#425d72" font-family="Arial" font-size="17" font-weight="700" text-anchor="start">HTTPS 8080</text>
+<rect x="990" y="537" width="568" height="67" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="991" y="547" width="6" height="47" rx="3" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="1274.0" y="566" fill="#b8530c" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">ECS tasks on Fargate</text>
+<text x="1274.0" y="590" fill="#425d72" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle">Security group  /  app</text>
+<path d="M1274 604V630H1124V683" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1274 630H1423V683" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1141" y="663" fill="#425d72" font-family="Arial" font-size="17" font-weight="700" text-anchor="start">TCP 5432</text>
+<text x="1441" y="663" fill="#425d72" font-family="Arial" font-size="17" font-weight="700" text-anchor="start">6379 / 6380</text>
+<rect x="990" y="688" width="268" height="67" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="991" y="698" width="6" height="47" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="1124.0" y="717" fill="#00786d" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">RDS Proxy</text>
+<text x="1124.0" y="741" fill="#425d72" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle">Security group  /  proxy</text>
+<rect x="1290" y="688" width="268" height="67" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1291" y="698" width="6" height="47" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="1424.0" y="717" fill="#00786d" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">Valkey cache</text>
+<text x="1424.0" y="741" fill="#425d72" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle">Security group  /  cache</text>
+<path d="M1124 755V822" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1141" y="797" fill="#425d72" font-family="Arial" font-size="17" font-weight="700" text-anchor="start">TCP 5432</text>
+<rect x="990" y="827" width="268" height="67" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="991" y="837" width="6" height="47" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="1124.0" y="856" fill="#00786d" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">Aurora PostgreSQL</text>
+<text x="1124.0" y="880" fill="#425d72" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle">Security group  /  db</text>
+<rect x="1290" y="786" width="268" height="139" rx="14" fill="#e3ebf4" stroke="none" stroke-width="2"/>
+<text x="1308" y="816" fill="#175fa5" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">TASK EGRESS</text>
+<text x="1308" y="848" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">The app group also allows</text>
+<text x="1308" y="873" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">TCP 443 to 0.0.0.0/0 for</text>
+<text x="1308" y="898" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">AWS and external APIs.</text>
+<rect x="0" y="950" width="1600" height="70" rx="0" fill="#142940" stroke="none" stroke-width="2"/>
+<text x="42" y="993" fill="#ffbb63" font-family="Arial" font-size="17" font-weight="700" text-anchor="start">NETWORK CONTROLS</text>
+<text x="268" y="994" fill="white" font-family="Arial" font-size="21" font-weight="400" text-anchor="start">Default security group closed    /    VPC flow logs sent to S3    /    Public subnets host NAT gateways only</text>
+</svg>

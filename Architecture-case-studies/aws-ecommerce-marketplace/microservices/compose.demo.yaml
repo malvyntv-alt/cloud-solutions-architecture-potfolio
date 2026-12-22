@@ -1,0 +1,18 @@
+# Local fixture only. The test identity is a seller in the disposable stack.
+services:
+  checks:
+    environment:
+      GROVE_DEMO: "true"
+    ports: ["127.0.0.1:18790:8090"]
+  catalog:
+    ports: ["127.0.0.1:18791:8080"]
+  cart:
+    ports: ["127.0.0.1:18792:8080"]
+  orders:
+    ports: ["127.0.0.1:18793:8080"]
+  payments:
+    ports: ["127.0.0.1:18794:8080"]
+  sellers:
+    ports: ["127.0.0.1:18795:8080"]
+  media:
+    ports: ["127.0.0.1:18796:8080"]

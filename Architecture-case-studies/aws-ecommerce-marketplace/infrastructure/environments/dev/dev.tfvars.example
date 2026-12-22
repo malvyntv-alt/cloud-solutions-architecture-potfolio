@@ -1,0 +1,3 @@
+# Use only for new disposable environments.
+lightweight = true
+image_tags  = {}

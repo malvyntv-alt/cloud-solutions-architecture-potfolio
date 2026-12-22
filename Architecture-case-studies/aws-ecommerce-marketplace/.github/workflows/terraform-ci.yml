@@ -1,0 +1,37 @@
+name: Terraform CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: 1.16.5
+          terraform_wrapper: false
+      - uses: terraform-linters/setup-tflint@90f302c255ef959cbfb4bd10581afecdb7ece3e6 # v4
+        with:
+          tflint_version: v0.66.0
+      - name: Validate every root and run mock plans
+        working-directory: infrastructure
+        run: |
+          set -eu
+          terraform fmt -check -recursive
+          for root in bootstrap environments/{dev,prod,dr}; do
+            terraform -chdir="$root" init -backend=false -lockfile=readonly
+            terraform -chdir="$root" validate
+            tflint --chdir="$root"
+          done
+          terraform -chdir=environments/dev test
+          terraform -chdir=environments/prod test
+          (cd .. && python -m unittest discover -s tests)

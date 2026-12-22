@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1020" width="1600" height="1020" role="img" aria-labelledby="title desc">
+<title id="title">Marketplace services and events</title>
+<desc id="desc">The load balancer routes to six Fargate service routes. Order events pass through EventBridge and SQS to a sample Lambda. Media uploads trigger a separate metadata function.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#48657b"/></marker></defs>
+<rect x="0" y="0" width="1600" height="1020" rx="0" fill="#f3f7fa" stroke="none" stroke-width="2"/>
+<rect x="0" y="0" width="1600" height="120" rx="0" fill="#142940" stroke="none" stroke-width="2"/>
+<rect x="42" y="29" width="7" height="63" rx="3" fill="#ffab44" stroke="none" stroke-width="2"/>
+<text x="70" y="61" fill="white" font-family="Arial" font-size="41" font-weight="700" text-anchor="start">Marketplace services and events</text>
+<text x="71" y="94" fill="#c6d7e6" font-family="Arial" font-size="21" font-weight="400" text-anchor="start">Application design   /   API routing, order processing and media uploads</text>
+<text x="1554" y="54" fill="#9fbdd6" font-family="Arial" font-size="16" font-weight="700" text-anchor="end">AWS ECOMMERCE</text>
+<text x="1554" y="88" fill="white" font-family="Arial" font-size="25" font-weight="700" text-anchor="end">Architecture  03</text>
+<text x="42" y="166" fill="#175fa5" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">01   REQUEST ROUTING</text>
+<text x="721" y="166" fill="#b8530c" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">02   ECS ON FARGATE   /   SERVICE ROUTES</text>
+<rect x="42" y="219" width="270" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="43" y="234" width="6" height="64" rx="3" fill="#175fa5" stroke="none" stroke-width="2"/>
+<text x="64" y="257" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">API Gateway</text>
+<text x="64" y="289" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Validates Cognito JWTs</text>
+<path d="M312 266H430" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="371" y="249" fill="#425d72" font-family="Arial" font-size="17" font-weight="700" text-anchor="middle">VPC link</text>
+<rect x="435" y="219" width="223" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="436" y="234" width="6" height="64" rx="3" fill="#175fa5" stroke="none" stroke-width="2"/>
+<text x="457" y="257" fill="#175fa5" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Internal ALB</text>
+<text x="457" y="289" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Path routing</text>
+<path d="M658 266H716" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="721" y="188" width="837" height="158" rx="14" fill="#fff0df" stroke="#ebc09b" stroke-width="2"/>
+<rect x="742" y="207" width="254" height="54" rx="8" fill="white" stroke="none" stroke-width="2"/>
+<text x="869" y="242" fill="#b8530c" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle">/catalog</text>
+<rect x="1011" y="207" width="254" height="54" rx="8" fill="white" stroke="none" stroke-width="2"/>
+<text x="1138" y="242" fill="#b8530c" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle">/cart</text>
+<rect x="1280" y="207" width="254" height="54" rx="8" fill="white" stroke="none" stroke-width="2"/>
+<text x="1407" y="242" fill="#b8530c" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle">/orders</text>
+<rect x="742" y="273" width="254" height="54" rx="8" fill="white" stroke="none" stroke-width="2"/>
+<text x="869" y="308" fill="#b8530c" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle">/payments</text>
+<rect x="1011" y="273" width="254" height="54" rx="8" fill="white" stroke="none" stroke-width="2"/>
+<text x="1138" y="308" fill="#b8530c" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle">/sellers</text>
+<rect x="1280" y="273" width="254" height="54" rx="8" fill="white" stroke="none" stroke-width="2"/>
+<text x="1407" y="308" fill="#b8530c" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle">/media</text>
+<text x="42" y="404" fill="#7045aa" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">03   ORDER EVENTS</text>
+<path d="M1220 398H1283" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1300" y="404" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Configured connection</text>
+<rect x="42" y="431" width="253" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="43" y="446" width="6" height="64" rx="3" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="64" y="469" fill="#b8530c" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Orders service</text>
+<text x="64" y="501" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Publishes order events</text>
+<path d="M295 478H388" stroke="#48657b" stroke-width="2.6" marker-end="url(#arrow)"/>
+<rect x="393" y="431" width="348" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="394" y="446" width="6" height="64" rx="3" fill="#7045aa" stroke="none" stroke-width="2"/>
+<text x="415" y="469" fill="#7045aa" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Amazon EventBridge</text>
+<text x="415" y="501" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Source matches marketplace.orders</text>
+<path d="M741 478H814" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="819" y="431" width="315" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="820" y="446" width="6" height="64" rx="3" fill="#7045aa" stroke="none" stroke-width="2"/>
+<text x="841" y="469" fill="#7045aa" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Amazon SQS</text>
+<text x="841" y="501" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">90-second visibility timeout</text>
+<path d="M1134 478H1212" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1217" y="431" width="341" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1218" y="446" width="6" height="64" rx="3" fill="#7045aa" stroke="none" stroke-width="2"/>
+<text x="1239" y="469" fill="#7045aa" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Lambda worker</text>
+<text x="1239" y="501" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Logs event IDs from each batch</text>
+<path d="M976 525V600" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="995" y="570" fill="#425d72" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">After 5 unsuccessful attempts</text>
+<rect x="819" y="605" width="315" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="820" y="620" width="6" height="64" rx="3" fill="#7045aa" stroke="none" stroke-width="2"/>
+<text x="841" y="643" fill="#7045aa" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Dead-letter queue</text>
+<text x="841" y="675" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Retains messages for 14 days</text>
+<path d="M1134 652H1212" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1217" y="605" width="341" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1218" y="620" width="6" height="64" rx="3" fill="#7045aa" stroke="none" stroke-width="2"/>
+<text x="1239" y="643" fill="#7045aa" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">CloudWatch + SNS</text>
+<text x="1239" y="675" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Alerts on visible dead letters</text>
+<rect x="42" y="580" width="699" height="119" rx="14" fill="#eae6f7" stroke="none" stroke-width="2"/>
+<text x="64" y="613" fill="#7045aa" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">WORKER BEHAVIOR</text>
+<text x="64" y="648" fill="#142940" font-family="Arial" font-size="20" font-weight="400" text-anchor="start">Lambda removes the batch from SQS after the handler succeeds.</text>
+<text x="64" y="678" fill="#142940" font-family="Arial" font-size="20" font-weight="400" text-anchor="start">Payments are simulated. Fulfillment is still pending.</text>
+<text x="42" y="761" fill="#00786d" font-family="Arial" font-size="16" font-weight="700" text-anchor="start">04   MEDIA UPLOADS</text>
+<rect x="42" y="785" width="253" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="43" y="800" width="6" height="64" rx="3" fill="#b8530c" stroke="none" stroke-width="2"/>
+<text x="64" y="823" fill="#b8530c" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Media service</text>
+<text x="64" y="855" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Writes uploaded files</text>
+<path d="M295 832H388" stroke="#48657b" stroke-width="2.6" marker-end="url(#arrow)"/>
+<rect x="393" y="785" width="348" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="394" y="800" width="6" height="64" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="415" y="823" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Amazon S3   /   uploads/</text>
+<text x="415" y="855" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Object creation triggers Lambda</text>
+<path d="M741 832H814" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="819" y="785" width="315" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="820" y="800" width="6" height="64" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="841" y="823" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Media Lambda</text>
+<text x="841" y="855" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Serializes object metadata</text>
+<path d="M1134 832H1212" fill="none" stroke="#48657b" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1217" y="785" width="341" height="94" rx="14" fill="white" stroke="#cedbe5" stroke-width="2"/>
+<rect x="1218" y="800" width="6" height="64" rx="3" fill="#00786d" stroke="none" stroke-width="2"/>
+<text x="1239" y="823" fill="#00786d" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Amazon S3   /   metadata/</text>
+<text x="1239" y="855" fill="#142940" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">JSON written to the same bucket</text>
+<rect x="0" y="934" width="1600" height="86" rx="0" fill="#142940" stroke="none" stroke-width="2"/>
+<text x="42" y="985" fill="#ffbb63" font-family="Arial" font-size="18" font-weight="700" text-anchor="start">DATA ACCESS</text>
+<text x="224" y="985" fill="white" font-family="Arial" font-size="23" font-weight="400" text-anchor="start">Cart uses DynamoDB permissions. Services with database grants connect to Aurora through RDS Proxy.</text>
+</svg>

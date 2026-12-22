@@ -1,0 +1,76 @@
+name: Terraform delivery
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        options: [dev, prod, dr]
+        required: true
+      operation:
+        type: choice
+        options: [plan, apply, destroy-dev]
+        required: true
+      confirmation:
+        description: For writes enter operation-stage followed by a dash and the full commit SHA
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: terraform-${{ inputs.stage }}
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/terraform-ci.yml
+  delivery:
+    needs: checks
+    if: github.ref == 'refs/heads/main' && (inputs.operation != 'destroy-dev' || inputs.stage == 'dev')
+    environment: ${{ inputs.stage }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      STAGE: ${{ inputs.stage }}
+      OP: ${{ inputs.operation }}
+      CONFIRM: ${{ inputs.confirmation }}
+      STATE: ${{ vars.TF_STATE_BUCKET }}
+      CONFIG: ${{ vars.TF_CONFIG_JSON }}
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "0"
+    defaults:
+      run:
+        working-directory: infrastructure/environments/${{ inputs.stage }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: 1.16.5
+          terraform_wrapper: false
+      - name: Check environment configuration
+        run: |
+          set -eu
+          test -n "$STATE"
+          if [[ "$OP" != plan ]]; then
+            [[ "$CONFIRM" == "$OP-$STAGE-$GITHUB_SHA" ]]
+          fi
+          jq -e 'select(type == "object")' <<< "$CONFIG" > ci.auto.tfvars.json
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.TF_ROLE_ARN }}
+          aws-region: ${{ vars.TF_STATE_REGION }}
+      - name: Plan and optionally execute
+        run: |
+          set -euo pipefail
+          terraform init -lockfile=readonly -backend-config="bucket=$STATE" -backend-config="key=market/$STAGE/terraform.tfstate" -backend-config="region=$AWS_REGION"
+          args=()
+          if [[ "$OP" == destroy-dev ]]; then args+=(-destroy); fi
+          terraform plan -lock-timeout=5m -out="$RUNNER_TEMP/market.plan" "${args[@]}"
+          if [[ "$OP" == apply ]]; then
+            terraform show -json "$RUNNER_TEMP/market.plan" | jq -e 'all(.resource_changes[]?; .change.actions | index("delete") == null)' >/dev/null
+          fi
+          if [[ "$OP" != plan ]]; then
+            terraform apply -lock-timeout=5m "$RUNNER_TEMP/market.plan"
+          fi

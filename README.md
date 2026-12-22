@@ -6,6 +6,7 @@ AWS architecture projects demonstrating infrastructure as code, application reli
 
 | Project | Focus | Evidence |
 |---|---|---|
+| [Grove E-commerce Marketplace](Architecture-case-studies/aws-ecommerce-marketplace/README.md) | React, FastAPI, Terraform, ECS Fargate, Aurora PostgreSQL and DynamoDB | [Local validation and limitations](Architecture-case-studies/aws-ecommerce-marketplace/README.md#evidence-and-boundaries) |
 | [Auto-Financing Quotes Platform](Architecture-case-studies/auto-financing-quotes-platform/README.md) | Terraform, ECS Fargate, Aurora PostgreSQL, Cognito, transactional outbox, SQS, Lambda and SES | [Live quote-to-email verification](Architecture-case-studies/auto-financing-quotes-platform/docs/evidence/dated-exercises/2026-10-29-live-verification/README.md) |
 | [Amplify Portfolio Hosting](Architecture-case-studies/amplify-portfolio-hosting/README.md) | Amplify, API Gateway, Lambda, DynamoDB, IAM and modular Terraform | [Deployed: live verification](Architecture-case-studies/amplify-portfolio-hosting/docs/evidence/2026-10-30-live-deployment/README.md) |
 | [EnterpriseIQ AI Knowledge Assistant](Architecture-case-studies/enterpriseiq-gen-ai/README.md) | Bedrock RAG, S3 Vectors, Nova Lite, Cognito, API Gateway, Lambda, React and Terraform | [DEV evidence and validation](Architecture-case-studies/enterpriseiq-gen-ai/docs/portfolio/evidence/README.md) |
@@ -27,6 +28,7 @@ cloud-solutions-architecture-portfolio/
 |-- Architecture-case-studies/
 |   |-- README.md
 |   |-- auto-financing-quotes-platform/
+|   |-- aws-ecommerce-marketplace/
 |   |-- amplify-portfolio-hosting/
 |   |-- enterpriseiq-gen-ai/
 |   `-- enterprise-hybrid-network/

@@ -1,0 +1,35 @@
+name: Infrastructure security
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checkov:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3.12 -m venv "$RUNNER_TEMP/scan"
+          "$RUNNER_TEMP/scan/bin/pip" install checkov==3.4.15
+          "$RUNNER_TEMP/scan/bin/checkov" -d infrastructure --framework terraform --skip-download --compact --quiet
+  snyk:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: npm install --global snyk@1.1309.1
+      - name: Scan with configured Snyk account
+        env:
+          SNYK_TOKEN: ${{ secrets['SNYK_TOKEN'] }}
+        run: |
+          test -n "$SNYK_TOKEN"
+          snyk iac test infrastructure --severity-threshold=high

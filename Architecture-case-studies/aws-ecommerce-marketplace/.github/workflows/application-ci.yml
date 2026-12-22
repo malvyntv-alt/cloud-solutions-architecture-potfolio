@@ -1,0 +1,55 @@
+name: Application CI
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: python -m compileall -q infrastructure/modules
+      - name: Test catalog against PostgreSQL
+        working-directory: microservices/catalog
+        run: |
+          trap 'docker compose --profile test down' EXIT
+          docker compose run --build --rm tests
+      - name: Test cart against DynamoDB Local
+        working-directory: microservices/cart
+        run: |
+          trap 'docker compose --profile test down' EXIT
+          docker compose run --build --rm tests
+      - name: Test checkout against PostgreSQL and DynamoDB Local
+        working-directory: microservices/orders
+        run: |
+          trap 'docker compose --profile test down' EXIT
+          docker compose run --build --rm tests
+      - name: Verify all six services together
+        working-directory: microservices
+        run: |
+          trap 'docker compose -p marketjourney down' EXIT
+          docker compose -p marketjourney up --build --exit-code-from checks
+      - name: Build available service images
+        run: |
+          shopt -s nullglob
+          for file in microservices/*/Dockerfile; do
+            docker build "$(dirname "$file")"
+          done
+
+      - name: Build storefront and run browser journeys
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          stack() { docker compose -p grovebrowser -f ../microservices/compose.yaml -f ../microservices/compose.demo.yaml "$@"; }
+          trap 'stack down' EXIT
+          stack up --build -d
+          curl -fsS --retry 60 --retry-all-errors --retry-delay 2 http://127.0.0.1:18790/session > /dev/null
+          for attempt in {1..60}; do
+            if curl -fsS http://127.0.0.1:18790/session | jq -e '.ready' >/dev/null; then break; fi
+            sleep 2
+          done
+          npm test

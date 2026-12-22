@@ -1,0 +1,64 @@
+x-settings: &settings
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: localcart
+  AWS_SECRET_ACCESS_KEY: localonly
+  AWS_ENDPOINT_URL_DYNAMODB: http://dynamo:8000
+  EVENT_BUS: local-orders
+  AWS_ENDPOINT_URL_EVENTS: http://127.0.0.1:9999
+  DATABASE_URL: postgresql://orders:local-only@postgres:5432/marketplace
+  CART_TABLE: local-cart
+  COGNITO_ISSUER: ${COGNITO_ISSUER:-https://example.invalid/pool}
+  COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID:-test}
+  INTERNAL_TLS: ${INTERNAL_TLS:-false}
+
+services:
+  dynamo:
+    image: amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
+  init:
+    build: .
+    environment: *settings
+    depends_on: [dynamo]
+    volumes:
+      - ../cart/local_table.py:/app/local_table.py:ro
+    command: ["python", "local_table.py"]
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: marketplace
+      POSTGRES_PASSWORD: local-admin-only
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./test_role.sql:/docker-entrypoint-initdb.d/00-role.sql:ro
+      - ../catalog/test_role.sql:/docker-entrypoint-initdb.d/01-role.sql:ro
+      - ../catalog/001_catalog.sql:/docker-entrypoint-initdb.d/02-catalog.sql:ro
+      - ./001_orders.sql:/docker-entrypoint-initdb.d/03-orders.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "marketplace"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    environment: *settings
+    ports:
+      - "127.0.0.1:${ORDERS_PORT:-8082}:8080"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+  tests:
+    profiles: [test]
+    build:
+      context: .
+      target: tests
+    environment:
+      <<: *settings
+      TEST_ADMIN_URL: postgresql://postgres:local-admin-only@postgres:5432/marketplace
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy

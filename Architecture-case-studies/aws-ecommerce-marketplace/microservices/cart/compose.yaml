@@ -1,0 +1,38 @@
+x-settings: &settings
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: localcart
+  AWS_SECRET_ACCESS_KEY: localonly
+  AWS_ENDPOINT_URL_DYNAMODB: http://dynamo:8000
+  CART_TABLE: local-cart
+  COGNITO_ISSUER: ${COGNITO_ISSUER:-https://example.invalid/pool}
+  COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID:-test}
+  INTERNAL_TLS: ${INTERNAL_TLS:-false}
+
+services:
+  dynamo:
+    image: amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
+  init:
+    build: .
+    environment: *settings
+    depends_on: [dynamo]
+    volumes:
+      - ./local_table.py:/app/local_table.py:ro
+    command: ["python", "local_table.py"]
+  api:
+    build: .
+    environment: *settings
+    ports:
+      - "127.0.0.1:${CART_PORT:-8081}:8080"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+  tests:
+    profiles: [test]
+    build:
+      context: .
+      target: tests
+    environment: *settings
+    depends_on:
+      init:
+        condition: service_completed_successfully

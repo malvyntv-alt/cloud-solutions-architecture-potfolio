@@ -1,0 +1,104 @@
+x-settings: &settings
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: localtest
+  AWS_SECRET_ACCESS_KEY: localtest
+  AWS_ENDPOINT_URL: http://aws:5000
+  COGNITO_ISSUER: http://checks:8090
+  COGNITO_CLIENT_ID: marketplace-test
+  EVENT_BUS: marketplace
+  MEDIA_BUCKET: marketplace-media
+  CART_TABLE: marketplace-cart
+
+services:
+  aws:
+    image: motoserver/moto@sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219
+    environment:
+      S3_IGNORE_SUBDOMAIN_BUCKETNAME: "true"
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: marketplace
+      POSTGRES_PASSWORD: local-admin-only
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./catalog/test_role.sql:/docker-entrypoint-initdb.d/00-role.sql:ro
+      - ./catalog/001_catalog.sql:/docker-entrypoint-initdb.d/10-catalog.sql:ro
+      - ./orders/test_role.sql:/docker-entrypoint-initdb.d/01-role.sql:ro
+      - ./orders/001_orders.sql:/docker-entrypoint-initdb.d/11-orders.sql:ro
+      - ./payments/test_role.sql:/docker-entrypoint-initdb.d/02-role.sql:ro
+      - ./payments/001_payments.sql:/docker-entrypoint-initdb.d/12-payments.sql:ro
+      - ./sellers/test_role.sql:/docker-entrypoint-initdb.d/03-role.sql:ro
+      - ./sellers/001_sellers.sql:/docker-entrypoint-initdb.d/13-sellers.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "marketplace"]
+      interval: 2s
+      retries: 60
+      timeout: 5s
+  catalog:
+    build: ./catalog
+    environment:
+      <<: *settings
+      DATABASE_URL: postgresql://catalog:local-only@postgres:5432/marketplace
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aws:
+        condition: service_started
+  cart:
+    build: ./cart
+    environment:
+      <<: *settings
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aws:
+        condition: service_started
+  orders:
+    build: ./orders
+    environment:
+      <<: *settings
+      DATABASE_URL: postgresql://orders:local-only@postgres:5432/marketplace
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aws:
+        condition: service_started
+  payments:
+    build: ./payments
+    environment:
+      <<: *settings
+      DATABASE_URL: postgresql://payments:local-only@postgres:5432/marketplace
+      SIMULATE_PAYMENTS: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aws:
+        condition: service_started
+  sellers:
+    build: ./sellers
+    environment:
+      <<: *settings
+      DATABASE_URL: postgresql://sellers:local-only@postgres:5432/marketplace
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aws:
+        condition: service_started
+  media:
+    build: ./media
+    environment:
+      <<: *settings
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aws:
+        condition: service_started
+  checks:
+    build: ./media
+    command: ["python", "/app/journey.py"]
+    environment: *settings
+    volumes:
+      - ./journey.py:/app/journey.py:ro
+      - ../infrastructure/modules/21_media_processing/media.py:/app/metadata_handler.py:ro
+    depends_on: [catalog, cart, orders, payments, sellers, media]

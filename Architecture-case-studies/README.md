@@ -6,6 +6,7 @@ Projects below contain implementation and supporting architecture documentation.
 
 | Project | What to explore |
 |---|---|
+| [Grove E-commerce Marketplace](aws-ecommerce-marketplace/README.md) | Six FastAPI services, concurrent checkout, simulated payments and [AWS cost analysis](aws-ecommerce-marketplace/docs/cost-optimization.md) |
 | [Auto-Financing Quotes Platform](auto-financing-quotes-platform/README.md) | Reliable quote persistence, asynchronous notifications, Terraform, authentication and operational tradeoffs |
 | [Amplify Portfolio Hosting](amplify-portfolio-hosting/README.md) | Public hosting, anonymous page views, six Terraform modules; deployed at [malvernvito.com](https://malvernvito.com/) |
 | [EnterpriseIQ AI Knowledge Assistant](enterpriseiq-gen-ai/README.md) | Authenticated serverless RAG with Bedrock, S3 Vectors and Nova Lite; [case study and trade-offs](enterpriseiq-gen-ai/docs/portfolio/README.md), [evidence](enterpriseiq-gen-ai/docs/portfolio/evidence/README.md) |
