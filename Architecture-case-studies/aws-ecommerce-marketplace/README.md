@@ -2,9 +2,11 @@
 
 Grove brings independent sellers and shoppers together in one storefront. Sellers upload product photos, publish listings and manage stock. Shoppers browse the collection, add items to their bag and follow their orders through checkout.
 
-[Explore the AWS architecture](docs/architecture/README.md) / [Read the design decisions](docs/decisions/README.md) / [Try the demo](frontend/README.md#run-locally)
+## AWS architecture
 
-![Grove storefront with a collection of homewares and product listings](docs/architecture/storefront.png)
+[![Grove AWS design showing the storefront, sign-in, marketplace services, data stores and order processing](docs/architecture/marketplace.svg)](docs/architecture/marketplace.png)
+
+[View full size](docs/architecture/marketplace.png) / [Explore the architecture](docs/architecture/README.md) / [Read the design decisions](docs/decisions/README.md)
 
 ## Who gets the last mug?
 
@@ -13,6 +15,39 @@ Two shoppers add the same mug to their bags. The seller has only one left.
 Grove lets both shoppers keep browsing. Adding a product to a bag doesn't reserve it, so an abandoned bag can't tie up a seller's stock. The trade-off is that an item can sell out before a shopper reaches checkout.
 
 When the first order goes through, Grove sets the mug aside. If the shopper loses their connection and tries again, Grove recognizes the original order. If payment is declined, the mug goes back on sale.
+
+[![How the six marketplace services work together, from product listings to checkout and order processing](docs/architecture/services.svg)](docs/architecture/services.png)
+
+[View full size](docs/architecture/services.png) / [Follow an order through the services](docs/architecture/README.md#microservices-and-event-processing)
+
+## More architecture views
+
+<details>
+<summary>Network design and private access</summary>
+
+[![Network routes across two Availability Zones and access to private services](docs/architecture/network.svg)](docs/architecture/network.png)
+
+</details>
+
+<details>
+<summary>How a service update reaches shoppers</summary>
+
+[![Release process from code review through image publishing and deployment](docs/architecture/delivery.svg)](docs/architecture/delivery.png)
+
+</details>
+
+<details>
+<summary>How marketplace data can be recovered in another region</summary>
+
+[![Regional backup copies and manual recovery steps](docs/architecture/recovery.svg)](docs/architecture/recovery.png)
+
+</details>
+
+## Storefront
+
+![Grove storefront with a collection of homewares and product listings](docs/architecture/storefront.png)
+
+[Try the local demo](frontend/README.md#run-locally)
 
 ## Explore the case study
 
