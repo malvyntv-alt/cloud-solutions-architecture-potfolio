@@ -2,6 +2,32 @@
 
 [Overview](../../README.md) / [Decision records](../decisions/README.md) / [Setup and operations](../runbooks/marketplace.md)
 
+## High-level architecture
+
+![Marketplace production design showing storefront delivery, authentication, private compute, data stores and event processing](../../docs/architecture/marketplace.svg)
+
+[Full-size PNG](../../docs/architecture/marketplace.png) | [Editable SVG](../../docs/architecture/marketplace.svg) | [Terraform stack](../../infrastructure/modules/stack/main.tf)
+
+The diagram shows the intended production deployment. The browser loads the storefront through CloudFront, signs in with Cognito and sends authenticated requests directly to API Gateway. WAF covers the storefront. API Gateway validates the token before routing requests through the VPC link to the internal Application Load Balancer.
+
+The compute tier spans two Availability Zones. The data stores are grouped by purpose. Aurora, RDS Proxy and Valkey also use private subnets. Orders publish events for asynchronous processing, while media uploads trigger a separate metadata function. Cross-region backups support manual recovery.
+
+## Decisions that shape the design
+
+| Constraint | Choice and trade-off |
+| --- | --- |
+| A cart can change during checkout | [DynamoDB and Aurora PostgreSQL](../../docs/decisions/README.md#adr-001---split-cart-edits-from-inventory-commitments) separate shopper edits from stock transactions. Cleanup must check the purchased version. |
+| A committed order must survive a messaging outage | [An outbox, EventBridge and SQS](../../docs/decisions/README.md#adr-002---commit-the-order-before-contacting-the-event-bus) let delivery retry. Consumers must handle duplicates. |
+| APIs and background work have different lifetimes | [ECS Fargate and Lambda](../../docs/decisions/README.md#adr-005---compute) preserve long-running services while isolating short event handlers. Idle tasks still cost money. |
+| Recovery has a limited budget | [Cross-region backup copies](../../docs/decisions/README.md#adr-004---recover-from-copies-in-a-second-region) avoid a continuously running standby. Restoration is manual and unmeasured. |
+
+## How checkout protects the last item
+
+1. [Cart](../../microservices/cart/README.md) tracks product IDs and quantities under the shopper's identity. The checkout request identifies the cart version and expected total.
+2. [Orders](../../microservices/orders/README.md) checks current prices and locks the inventory rows in a consistent order. A competing purchase must wait and recheck availability. Stock, the pending order and its outbox record commit together in PostgreSQL.
+3. If the response is lost, the buyer can retry with the same idempotency key. A second uniqueness constraint guards against ordering the same cart version with a different key.
+4. [Post-commit work](../../microservices/orders/delivery.py) publishes the event and clears only the version purchased. A shopper's later edits survive. A [simulated decline](../../microservices/payments/README.md) restores stock once.
+
 ## VPC and network routing
 
 ![Production VPC with two Availability Zones, per-zone NAT routes, gateway endpoints and API security group paths](../../docs/architecture/network.svg)
