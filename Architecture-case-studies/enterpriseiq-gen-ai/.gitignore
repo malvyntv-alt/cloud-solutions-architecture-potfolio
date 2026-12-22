@@ -13,5 +13,5 @@ build/
 node_modules/
 dist/
 .env.local
-!terraform/environments/dev/terraform.tfvars
-!terraform/environments/prod/terraform.tfvars
+*.tfvars
+*.tfvars.json

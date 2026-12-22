@@ -32,7 +32,7 @@ EnterpriseIQ is a chatbot that helps employees find answers in internal policies
 
 ## Approved networking mode: standard (VPC-free)
 
-Both environments use `network_mode = "standard"` in `terraform.tfvars`. Terraform rejects unsupported network modes; the project creates **no customer VPC, subnets, NAT Gateway, Internet Gateway, security groups, or VPC endpoints**. This is an explicit architecture decision, not an omission.
+Both environments default to `network_mode = "standard"` in `variables.tf`. Terraform rejects unsupported network modes; the project creates **no customer VPC, subnets, NAT Gateway, Internet Gateway, security groups, or VPC endpoints**. This is an explicit architecture decision, not an omission.
 
 Application request path: browser → Amplify-hosted React app → API Gateway HTTPS + Cognito/JWT authorization → Lambda (no `vpc_config`) → Bedrock Knowledge Base / S3 Vectors; persistent chat history is not yet implemented. Managed AWS APIs are accessed through their normal regional endpoints. Keep S3 private, IAM least-privileged, log access, limit cross-user document retrieval, and protect public APIs with authorization and throttling.
 
@@ -153,7 +153,7 @@ Set an AWS Budget, use synthetic documents, and monitor Bedrock and S3 Vectors c
 
 ## Terraform environment selection
 
-`terraform/environments/dev/terraform.tfvars` and `terraform/environments/prod/terraform.tfvars` both specify `network_mode = "standard"`. The pipeline passes `ENV=dev` or `ENV=prod` and selects the matching root. No VPC configuration is required, including for CodeBuild.
+The [dev](terraform/environments/dev/variables.tf) and [prod](terraform/environments/prod/variables.tf) roots define their own defaults. Local `terraform.tfvars` overrides are optional and ignored by Git. The pipeline passes `ENV=dev` or `ENV=prod` and selects the matching root. No VPC configuration is required, including for CodeBuild.
 
 ## Future implementation
 - Phase 2: reuse the working Retrieve + Converse flow in Lambda, add authenticated API Gateway, then a React interface.
