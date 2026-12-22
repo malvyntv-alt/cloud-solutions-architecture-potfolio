@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grove Homewares Marketplace | Malvern Vito</title>
+<meta name="description" content="How Grove handles competing orders for the last item. Explore the storefront, AWS architecture and checkout decisions.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091625;color:#f1f6fc;font:17px/1.65 system-ui,sans-serif}
+main,nav{width:min(1100px,90%);margin:auto}nav,footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:24px 0;border-bottom:1px solid #304356}
+a,summary,.label{color:#75dfd2}a{text-underline-offset:5px}nav a{text-decoration:none;font-weight:650}
+h1,h2,h3{line-height:1.1;letter-spacing:-.035em;text-wrap:balance}h1{font-size:clamp(42px,6vw,78px);margin:12px 0 20px}
+h2{font-size:clamp(30px,4vw,46px);margin:52px 0 14px}h3{font-size:22px;margin:0}
+p{max-width:74ch;color:#c5d4e4}.label{margin:48px 0 0;font-size:13px;font-weight:700;letter-spacing:.16em}
+.hero,.choices{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:32px;margin:42px 0}.hero .label{margin:0}
+img{display:block;width:100%;border-radius:12px;background:white}.choices{grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch;margin:24px 0}
+article,details{background:#102238;border:1px solid #2b435d;border-radius:12px;padding:22px}article p{margin-bottom:0}
+details{margin:14px 0}summary{cursor:pointer;font-weight:650}details img{margin-top:20px}footer{margin:40px 0;border-top:1px solid #304356;border-bottom:0}
+@media(max-width:820px){.hero,.choices{grid-template-columns:1fr}nav{font-size:14px}.hero{margin:28px 0}details{padding:14px}}
+</style></head><body>
+<nav><a href="/#grove">&larr; Malvern Vito</a><a href="#architecture">AWS architecture &darr;</a></nav>
+<main><div class="hero"><div><div class="label">E-COMMERCE CASE STUDY</div>
+<h1>Grove Homewares Marketplace</h1>
+<p>Sellers list homewares and manage stock. Shoppers browse, fill their bags and place orders. One question shaped the checkout design.</p>
+<a href="#checkout">Who gets the last mug? &darr;</a></div>
+<a href="grove-storefront.png"><img src="grove-storefront.png" alt="Grove storefront with homewares collection and product listings"></a></div>
+<h2 id="architecture">AWS architecture</h2>
+<p>The storefront serves the catalog experience. Behind it, six services handle sellers, product images, listings, carts, orders and payments. Select any diagram to open it at full size.</p>
+<a href="grove-marketplace.png"><img src="grove-marketplace.png" alt="AWS design from CloudFront and API Gateway to private services, storage and event processing"></a>
+<h2 id="checkout">Who gets the last mug?</h2>
+<p>Two shoppers have the same mug in their bags. The seller has one left. Grove reserves it for the first order that passes the stock check. An abandoned bag never takes it off the shelf.</p>
+<div class="choices">
+<article><h3>Two buyers</h3><p>DynamoDB stores each bag. Aurora PostgreSQL checks stock and saves the order together, so the second buyer sees the updated quantity.</p></article>
+<article><h3>One lost response</h3><p>If the connection drops, a retry identifies the original order. The buyer can recover the result without ordering twice.</p></article>
+<article><h3>A declined payment</h3><p>The payment simulator returns the mug to stock once, even if the same decline arrives again.</p></article>
+</div>
+<a href="grove-services.png"><img loading="lazy" src="grove-services.png" alt="Marketplace services, order queue and product image processing"></a>
+<h2>Design decisions</h2>
+<p>Orders records the work needed to announce a purchase alongside the order itself. When messaging is unavailable, delivery can wait without losing the order. Consumers must still handle repeated messages.</p>
+<p><a href="https://github.com/malvyntv-alt/cloud-solutions-architecture-potfolio/tree/main/Architecture-case-studies/aws-ecommerce-marketplace/docs/decisions">Compare the AWS service choices and alternatives &rarr;</a></p>
+<details><summary>Network and private access</summary><a href="grove-network.png"><img loading="lazy" src="grove-network.png" alt="Network and private access diagram"></a></details>
+<details><summary>Service releases</summary><a href="grove-delivery.png"><img loading="lazy" src="grove-delivery.png" alt="Service releases diagram"></a></details>
+<details><summary>Cross-region backup and recovery</summary><a href="grove-recovery.png"><img loading="lazy" src="grove-recovery.png" alt="Cross-region backup and recovery diagram"></a></details>
+<p>Local validation covered shopping and seller workflows with simulated payments. The diagrams describe the AWS design. <a href="https://github.com/malvyntv-alt/cloud-solutions-architecture-potfolio/blob/main/Architecture-case-studies/aws-ecommerce-marketplace/docs/validation.md">Review the test results</a>.</p>
+<footer><a href="/#projects">All projects</a><a href="https://github.com/malvyntv-alt/cloud-solutions-architecture-potfolio/tree/main/Architecture-case-studies/aws-ecommerce-marketplace">View Grove on GitHub &nearr;</a></footer>
+</main></body></html>

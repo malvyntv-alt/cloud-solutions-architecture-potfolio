@@ -31,3 +31,9 @@ for (const [source, target] of [
 }
 
 await copyFile(path.join(root, "../enterprise-hybrid-network/docs/enterprise-hybrid-network.png"), path.join(output, "enterprise-hybrid-network-architecture.png"));
+
+await copyFile(path.join(root, "website/grove.html"), path.join(output, "grove.html"));
+for (const view of ["storefront", "marketplace", "services", "network", "delivery", "recovery"]) {
+  await copyFile(path.join(root, "../aws-ecommerce-marketplace/docs/architecture", view + ".png"),
+    path.join(output, "grove-" + view + ".png"));
+}
