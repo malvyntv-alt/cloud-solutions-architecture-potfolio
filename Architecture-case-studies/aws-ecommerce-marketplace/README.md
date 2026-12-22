@@ -1,4 +1,4 @@
-# Grove | AWS e-commerce marketplace
+#AWS e-commerce marketplace
 
 **React + TypeScript / Six FastAPI services / PostgreSQL + DynamoDB / Terraform**
 
