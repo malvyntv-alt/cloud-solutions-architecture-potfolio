@@ -6,7 +6,7 @@ What happens when two shoppers try to buy the last mug, or a buyer retries check
 
 **Status** &nbsp; Runs locally with Docker. AWS deployment is on hold. The cloud diagrams show the proposed architecture. No real payments are processed.
 
-[Run the demo](frontend/README.md#run-locally) &middot; [Architecture](#high-level-architecture) &middot; [Design decisions](docs/decisions/README.md) &middot; [Cost analysis](docs/cost-optimization.md) &middot; [Well-Architected review](docs/well-architected.md) &middot; [Interview walkthrough](docs/interview.md)
+[Run the demo](frontend/README.md#run-locally) &middot; [Architecture](#high-level-architecture) &middot; [Design decisions](docs/decisions/README.md) &middot; [Cost analysis](docs/cost-optimization.md) &middot; [Well-Architected review](docs/well-architected.md)
 
 ## Storefront
 
