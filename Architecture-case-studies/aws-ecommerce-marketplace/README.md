@@ -1,6 +1,12 @@
 # Grove | Homewares marketplace
 
-Grove brings independent sellers and shoppers together in one storefront. Sellers upload product photos, publish listings and manage stock. Shoppers browse the collection, add items to their bag and follow their orders through checkout.
+Grove brings independent sellers and shoppers together in one storefront. Sellers publish listings and manage stock. Shoppers browse the collection, fill their bags and place orders.
+
+**Design focus** &mdash; Prevent overselling when two shoppers want the last item and avoid duplicate orders when a buyer retries checkout.
+
+[Architecture](#aws-architecture) / [Service choices](docs/decisions/README.md) / [Local demo](frontend/README.md#run-locally) / [Validation](docs/validation.md)
+
+![Grove storefront with a collection of homewares and product listings](docs/architecture/storefront.png)
 
 ## AWS architecture
 
@@ -42,12 +48,6 @@ When the first order goes through, Grove sets the mug aside. If the shopper lose
 [![Regional backup copies and manual recovery steps](docs/architecture/recovery.svg)](docs/architecture/recovery.png)
 
 </details>
-
-## Storefront
-
-![Grove storefront with a collection of homewares and product listings](docs/architecture/storefront.png)
-
-[Try the local demo](frontend/README.md#run-locally)
 
 ## Explore the case study
 
